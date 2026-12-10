@@ -1,0 +1,17 @@
+%%{init: {"theme":"neutral","themeVariables":{"fontFamily":"Arial","fontSize":"18px"},"flowchart":{"htmlLabels":false,"nodeSpacing":30,"rankSpacing":45}}}%%
+flowchart LR
+    subgraph ERNA["Erna - SLI/SLO Source VM A"]
+        E1["Buat scripts/measure_source_slo.py
+100 req @ 5 rps ke POST /api/v1/login"] --> E2["Ukur SLI-S1 Auth >=99%, SLI-S2 p95 <=250ms
+SLI-S3 Recovery <=30s, RSS <=256MiB"]
+        E2 --> E3["Ekspor CSV Source"]
+    end
+    subgraph ARHASYA["Arhasya - SLI/SLO Monitor VM B"]
+        A1["Buat scripts/measure_monitor_slo.py
+peer_sim --load-count 300 --rps 5"] --> A2["Ukur SLI-M1 Ingest >=99%, SLI-M2 p95 <=1000ms
+SLI-M3 Analysis+ML <=5000ms, RSS <=768MiB"]
+        A2 --> A3["Ekspor CSV Monitor"]
+    end
+    E3 --> XLSX["Artefak: LogLab_M14_Reliability-Evidence.xlsx
+SLI/SLO, Measurements, Evaluation, Improvement"]
+    A3 --> XLSX

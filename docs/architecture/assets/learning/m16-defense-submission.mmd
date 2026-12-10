@@ -1,0 +1,14 @@
+%%{init: {"theme":"neutral","themeVariables":{"fontFamily":"Arial","fontSize":"18px"},"flowchart":{"htmlLabels":false,"nodeSpacing":30,"rankSpacing":45}}}%%
+flowchart TB
+    TAG["Sistem Berjalan pada 2 VM
+Sesuai Tag final-candidate"] --> DEMO["Demo Live Alur Utama
+Login Source -> Outbox -> HTTPS -> Monitor ML"]
+    DEMO --> ERNA_D["Defense Erna - VM A Source:
+EP-02 Auth vs Outbox, HMAC, Sender Lock,
+SC-07 Outage 60s, Source Backup/nftables"]
+    DEMO --> ARH_D["Defense Arhasya - VM B Monitor + ML:
+EP-04 Commit->Receipt, Nginx, Quality Gate,
+Rules vs ML SC-06, Model Failure, SLI/SLO"]
+    ERNA_D --> SUB["Artefak: LogLab_M16_Final-Submission
+README-FINAL.pdf + Lampiran B M01-M16"]
+    ARH_D --> SUB

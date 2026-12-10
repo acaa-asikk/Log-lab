@@ -66,17 +66,20 @@ container-e2e:
 container-down:
 	LOGLAB_PRIVATE_DIR="$(LOGLAB_PRIVATE_DIR)" $(COMPOSE) down
 
+PEER_HOST ?= 0.0.0.0
 PEER_PORT ?= 9443
 MONITOR_URL ?= https://127.0.0.1:8443
 SCENARIO ?= all
+LOAD_COUNT ?= 0
+RPS ?= 5
 MODEL_OUT ?= models/baseline-v1
 DATASET_OUT ?= $(MODEL_OUT)
 
 peer-monitor:
-	$(VENV_PYTHON) -m loglab.peer_sim monitor --port "$(PEER_PORT)" $(if $(ENV_FILE),--env-file "$(ENV_FILE)") $(if $(CERT),--cert "$(CERT)" --key "$(KEY)")
+	$(VENV_PYTHON) -m loglab.peer_sim monitor --host "$(PEER_HOST)" --port "$(PEER_PORT)" $(if $(ENV_FILE),--env-file "$(ENV_FILE)") $(if $(TOKEN),--token "$(TOKEN)") $(if $(AUTO_TLS_DIR),--auto-tls-dir "$(AUTO_TLS_DIR)") $(if $(SAN),--san "$(SAN)") $(if $(CERT),--cert "$(CERT)" --key "$(KEY)")
 
 peer-source:
-	$(VENV_PYTHON) -m loglab.peer_sim source --monitor-url "$(MONITOR_URL)" --ca "$(CA)" --scenario "$(SCENARIO)" $(if $(ENV_FILE),--env-file "$(ENV_FILE)") $(if $(STATE_FILE),--state-file "$(STATE_FILE)")
+	$(VENV_PYTHON) -m loglab.peer_sim source --monitor-url "$(MONITOR_URL)" --ca "$(CA)" --scenario "$(SCENARIO)" --load-count "$(LOAD_COUNT)" --rps "$(RPS)" $(if $(ENV_FILE),--env-file "$(ENV_FILE)") $(if $(TOKEN),--token "$(TOKEN)") $(if $(STATE_FILE),--state-file "$(STATE_FILE)")
 
 generate-dataset:
 	$(PYTHON) scripts/generate_dataset.py --out "$(DATASET_OUT)"

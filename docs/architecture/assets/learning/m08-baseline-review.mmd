@@ -1,0 +1,20 @@
+%%{init: {"theme":"neutral","themeVariables":{"fontFamily":"Arial","fontSize":"18px"},"flowchart":{"htmlLabels":false,"nodeSpacing":30,"rankSpacing":45}}}%%
+flowchart LR
+    subgraph ERNA["Erna - VM A Source"]
+        E1["Clone bersih dev ke /tmp
+make dev-setup & make test"] --> E2["Traceability EP-01..EP-07
+source_app -> source_service -> sender"]
+        E2 --> E3["Catat temuan UTS Source
+Belum ada backup unit & restore_drill"]
+    end
+    subgraph ARHASYA["Arhasya - VM B Monitor"]
+        A1["Clone bersih dev ke /tmp
+make dev-setup & make test"] --> A2["Traceability AA/ML/UI
+monitor_app -> analysis -> model & console"]
+        A2 --> A3["Catat temuan UTS Monitor
+Uji Nginx, model.json & peer_sim di VM"]
+    end
+    E3 --> TAG["Integrator: Tag baseline-v1
+& Backlog Revisi M09-M14"]
+    A3 --> TAG
+    TAG --> PDF["Artefak: LogLab_M08_Baseline-Review.pdf"]

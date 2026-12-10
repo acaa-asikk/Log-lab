@@ -24,29 +24,33 @@ Erna cukup menyalakan 1 VM (`LogLab-Source-Erna`) di VMware laptopnya dan masuk 
    cd ~/LogLab
    .venv/bin/python -m loglab.peer_sim monitor \
      --host 0.0.0.0 --port 9443 \
-     --auto-tls-dir /tmp/loglab-peer-tls \
+     --auto-tls-dir ~/loglab-peer-tls \
      --token <LOGLAB_SOURCE_TOKEN_YANG_SAMA_DENGAN_SOURCE_ENV>
    ```
-   Perintah ini otomatis membuat sertifikat CA sementara di `/tmp/loglab-peer-tls/ca.crt` dan menjalankan server HTTPS FastAPI nyata.
-2. Di `source.env` milik VM A (gunakan mode `LOGLAB_NETWORK_PROFILE=dev-remote`), arahkan:
-   - `LOGLAB_CA_BUNDLE=/tmp/loglab-peer-tls/ca.crt` (atau `ca.crt` pasangan lab jika memakai `--cert`/`--key` dari bundle)
-   - `LOGLAB_MONITOR_URL=https://127.0.0.1:9443` (jika `peer_sim` di VM A) atau `https://<IP_HOST_ERNA>:9443` (jika `peer_sim` di laptop host Erna)
+   Perintah ini otomatis membuat sertifikat CA sementara di `~/loglab-peer-tls/ca.crt` dan menjalankan server HTTPS FastAPI nyata.
+2. Karena `loglab-source.service` memakai `PrivateTmp=true` dan `ProtectHome=read-only`, **jangan** arahkan `LOGLAB_CA_BUNDLE` ke `/tmp/...`. Salin `ca.crt` simulator ke `/etc/loglab/peer-ca.crt` (izin `0644`):
+   ```bash
+   sudo install -m 0644 -o root -g loglab-svc ~/loglab-peer-tls/ca.crt /etc/loglab/peer-ca.crt
+   ```
+   Lalu di `/etc/loglab/source.env` (mode `LOGLAB_NETWORK_PROFILE=dev-remote`), atur:
+   - `LOGLAB_CA_BUNDLE=/etc/loglab/peer-ca.crt` (atau `/etc/loglab/ca.crt` jika `peer_sim` memakai `--cert`/`--key` dari bundle yang sama)
+   - `LOGLAB_MONITOR_URL=https://127.0.0.1:9443` (jika `peer_sim` di VM A) atau `https://<IP_HOST_ERNA>:9443` (jika `peer_sim` di laptop host Erna; pastikan IP host masuk `--san`)
 3. Jalankan `sudo systemctl restart loglab-source`, lalu login melalui `https://<IP_VM_A>:8443/login`!
 4. Cek apakah event benar-benar sampai ke `peer_sim monitor`:
    ```bash
-   curl -s --cacert /tmp/loglab-peer-tls/ca.crt https://127.0.0.1:9443/_sim/summary
+   curl -s --cacert ~/loglab-peer-tls/ca.crt https://127.0.0.1:9443/_sim/summary
    ```
 5. **Simulasi Monitor Mati (`SC-07`) atau Receipt Salah tanpa mematikan VM lain:**
    ```bash
    # Simulasikan Monitor mati (HTTP 503) untuk melihat antrean outbox + retry Source:
-   curl -s --cacert /tmp/loglab-peer-tls/ca.crt \
+   curl -s --cacert ~/loglab-peer-tls/ca.crt \
      -H "Authorization: Bearer <TOKEN>" \
      -H "Content-Type: application/json" \
      -d '{"mode":"down_503"}' \
      https://127.0.0.1:9443/_sim/fault
 
    # Kembalikan normal dan lihat semua event pending otomatis terkirim:
-   curl -s --cacert /tmp/loglab-peer-tls/ca.crt \
+   curl -s --cacert ~/loglab-peer-tls/ca.crt \
      -H "Authorization: Bearer <TOKEN>" \
      -H "Content-Type: application/json" \
      -d '{"mode":"normal"}' \

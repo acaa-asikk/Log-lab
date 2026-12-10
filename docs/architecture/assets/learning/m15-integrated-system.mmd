@@ -1,0 +1,14 @@
+%%{init: {"theme":"neutral","themeVariables":{"fontFamily":"Arial","fontSize":"18px"},"flowchart":{"htmlLabels":false,"nodeSpacing":30,"rankSpacing":45}}}%%
+flowchart LR
+    FREEZE["Bekukan Fitur M09-M14
+PR ke dev -> staging"] --> DEPLOY["Deploy 1 Commit Sama
+ke VM A (.21) & VM B (.22)"]
+    DEPLOY --> ERNA["Erna: deployment/source/evidence.py
+& jalankan INT-01..INT-03 + SC-07"]
+    DEPLOY --> ARH["Arhasya: deployment/monitor/evidence.py
+& verifikasi INT-04..INT-06 + SC-01..08"]
+    ERNA --> PROMO["PR staging -> production
+Tag final-candidate"]
+    ARH --> PROMO
+    PROMO --> DOC["Artefak: LogLab_M15_Final-Engineering-System
+Final Docs + Status Acceptance + Demo Plan"]

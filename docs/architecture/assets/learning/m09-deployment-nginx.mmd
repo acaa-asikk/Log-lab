@@ -1,0 +1,21 @@
+%%{init: {"theme":"neutral","themeVariables":{"fontFamily":"Arial","fontSize":"18px"},"flowchart":{"htmlLabels":false,"nodeSpacing":30,"rankSpacing":45}}}%%
+flowchart TB
+    subgraph ERNA["Laptop Erna - VM A Source"]
+        EB["Bundle dev-remote
+source.env + tls + test-accounts"] --> ES["sudo make setup-source
+systemd loglab-source.service :8443"]
+        ES <-->|"Uji kirim event HTTPS mandiri"| PM["peer_sim monitor :9443
+/_sim/summary"]
+        ES --> ERB["Uji Rollback tag sebelumnya"]
+    end
+    subgraph ARHASYA["Laptop Arhasya - VM B Monitor + Nginx"]
+        AB["Bundle dev-remote
+monitor.env + tls + model.json"] --> AS["sudo make setup-monitor
+systemd loglab-monitor.service :8443"]
+        NGX["Nginx Stream / HTTPS Proxy
+Host Laptop B :8443 -> VM B"] --> AS
+        PS["peer_sim source --scenario all"] -->|"Uji dari luar VM via HTTPS"| NGX
+        AS --> ARB["Uji Rollback tag sebelumnya"]
+    end
+    ERB --> DOC["Artefak: LogLab_M09_Deployment-Notes.pdf"]
+    ARB --> DOC

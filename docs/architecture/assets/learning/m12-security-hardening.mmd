@@ -1,0 +1,19 @@
+%%{init: {"theme":"neutral","themeVariables":{"fontFamily":"Arial","fontSize":"18px"},"flowchart":{"htmlLabels":false,"nodeSpacing":30,"rankSpacing":45}}}%%
+flowchart LR
+    subgraph ERNA["Erna - Hardening VM A"]
+        E1["Baseline Before:
+ss -lntup, ps user, /etc/loglab"] --> E2["Buat scripts/audit_source_security.sh
+Cek 0600/0640/0750, non-root, no ca.key, .ssh"]
+        E2 --> E3["Aktifkan source.nft default-deny
+Rekam bukti After"]
+    end
+    subgraph ARHASYA["Arhasya - Hardening VM B + Nginx"]
+        A1["Baseline Before:
+ss -lntup, izin model.json, Nginx"] --> A2["Buat scripts/audit_monitor_security.sh
+Cek 0640/0700, CSP headers, proxy_ssl_verify"]
+        A2 --> A3["Aktifkan monitor.nft + limit Nginx 16k
+Rekam bukti After"]
+    end
+    E3 --> XLSX["Artefak: LogLab_M12_Hardening-Checklist.xlsx
+3 Sheet: Baseline, Hardening, Verification"]
+    A3 --> XLSX

@@ -1,0 +1,17 @@
+%%{init: {"theme":"neutral","themeVariables":{"fontFamily":"Arial","fontSize":"18px"},"flowchart":{"htmlLabels":false,"nodeSpacing":30,"rankSpacing":45}}}%%
+flowchart TB
+    subgraph ERNA["Erna - Pipeline Source: scripts/pipeline_source.sh"]
+        ES1["1. check_contract & make test & bash -n"] -->|"Jika gagal -> STOP"| EFAIL["Deploy dibatalkan
+Simpan bukti gagal"]
+        ES1 -->|"Jika lulus"| ES2["2. rsync ke VM A + restart loglab-source"]
+        ES2 --> ES3["3. Smoke check /health + login ke peer_sim"]
+    end
+    subgraph ARHASYA["Arhasya - Pipeline Monitor: scripts/pipeline_monitor.sh"]
+        AS1["1. check_contract & make test &
+sha256sum -c model.json.sha256"] -->|"Jika gagal -> STOP"| AFAIL["Deploy dibatalkan
+Simpan bukti gagal"]
+        AS1 -->|"Jika lulus"| AS2["2. rsync ke VM B + restart loglab-monitor"]
+        AS2 --> AS3["3. Smoke /health + peer_sim SC-01,SC-04 + nginx -t"]
+    end
+    ES3 --> DOC["Artefak: LogLab_M11_Automation-Workflow.pdf"]
+    AS3 --> DOC

@@ -195,6 +195,7 @@ install_baseline_model() {
         say "Memasang paket model baseline dari ${model_dir}"
         install -m 0640 -o "$SERVICE_USER" -g "$SERVICE_USER" "${model_dir}/model.json" "${DATA_DIR}/model.json"
         install -m 0640 -o "$SERVICE_USER" -g "$SERVICE_USER" "${model_dir}/model.json.sha256" "${DATA_DIR}/model.json.sha256"
+        (cd "$DATA_DIR" && sha256sum -c model.json.sha256 >/dev/null) || fail "checksum model.json tidak cocok saat instalasi"
     else
         say "Model belum dipasang (${model_dir}/model.json tidak ada); Monitor berjalan dengan model_missing sampai model dipasang."
     fi

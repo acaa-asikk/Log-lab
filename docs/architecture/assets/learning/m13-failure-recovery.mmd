@@ -1,0 +1,19 @@
+%%{init: {"theme":"neutral","themeVariables":{"fontFamily":"Arial","fontSize":"18px"},"flowchart":{"htmlLabels":false,"nodeSpacing":30,"rankSpacing":45}}}%%
+flowchart TB
+    subgraph ERNA["Erna - Recovery VM A Source"]
+        E1["Tambah unit backup Source &
+deployment/source/restore_drill.py"] --> E2["F-S1 Outage 60s via peer_sim down_503
+Login -> pending -> pulih acked 0 duplikat"]
+        E2 --> E3["F-S2 Jalankan backup & restore_drill.py Source
+HASIL: LULUS"]
+    end
+    subgraph ARHASYA["Arhasya - Recovery VM B Monitor"]
+        A1["Tambah CLI retry-failed di model.py &
+scripts/drill_monitor_model_failure.sh"] --> A2["F-M1 Simulasi model.json korup -> failed
+Pulihkan model -> retry_failed -> succeeded"]
+        A2 --> A3["F-M2 Jalankan backup & restore_drill.py Monitor
+HASIL: LULUS"]
+    end
+    E3 --> PDF["Artefak: LogLab_M13_Recovery-Report.pdf
+Timeline, Evidence Gagal, Recovery Time"]
+    A3 --> PDF

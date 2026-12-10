@@ -1,0 +1,19 @@
+%%{init: {"theme":"neutral","themeVariables":{"fontFamily":"Arial","fontSize":"18px"},"flowchart":{"htmlLabels":false,"nodeSpacing":30,"rankSpacing":45}}}%%
+flowchart LR
+    subgraph ERNA["Erna - Observability VM A Source"]
+        E1["Ubah sender.py: log aman
+event_id, seq, attempt, reason"] --> E2["Buat scripts/check_source_health.py
+/health latency + outbox counters"]
+        E2 --> E3["Catat Normal vs Stop &
+log retry 503 via peer_sim"]
+    end
+    subgraph ARHASYA["Arhasya - Observability VM B Monitor"]
+        A1["Ubah monitor_app.py:
+log duration_ms, sealed/rules/ml"] --> A2["Buat scripts/check_monitor_health.py
+/health latency + snapshot/ML counts"]
+        A2 --> A3["Catat Normal vs Stop &
+inference latency SC-01..SC-06"]
+    end
+    E3 --> XLSX["Artefak: LogLab_M10_Monitoring-Evidence.xlsx
+4 Sheet: Health, Logs, Metrics, Incident"]
+    A3 --> XLSX
