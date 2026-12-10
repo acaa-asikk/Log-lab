@@ -15,6 +15,9 @@ Diagram berikut ditulis menggunakan Mermaid. Markdown panduan memakai PNG yang s
 | [arhasya-journey.mmd](arhasya-journey.mmd) | [PNG](arhasya-journey.png) | Task Arhasya dan dependency training integrator |
 | [integration-journey.mmd](integration-journey.mmd) | [PNG](integration-journey.png) | Fondasi, coding paralel, audit, uji pasangan dan rilis |
 | [local-and-integration.mmd](local-and-integration.mmd) | [PNG](local-and-integration.png) | Dua laptop pengembangan dan satu host integrasi |
+| [dev-remote-nginx.mmd](dev-remote-nginx.mmd) | [PNG](dev-remote-nginx.png) | Kerja mandiri 1 laptop = 1 VM via SSH (`peer_sim`) dan koneksi Nginx lintas laptop (`dev-remote`) |
+| [study-case-scenarios.mmd](study-case-scenarios.mmd) | [PNG](study-case-scenarios.png) | Alur 8 skenario Study Case (`SC-01`..`SC-08`) dari input sampai Rules & ML |
+| [modul-8-16-roadmap.mmd](modul-8-16-roadmap.mmd) | [PNG](modul-8-16-roadmap.png) | Peta pembagian tugas Modul 8 s.d. Modul 16 antara Erna (VM A) dan Arhasya (VM B) |
 
 Render dibuat menggunakan Mermaid CLI 12.0.0 dan browser lokal. Untuk render ulang, gunakan versi tool yang sama bila ingin menyamakan layout. Tool ini diperlukan untuk mengubah diagram, bukan dependency runtime aplikasi di VM. Dari root repo, contoh command pada CLI yang mendukung `--size` adalah:
 

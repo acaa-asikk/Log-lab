@@ -6,6 +6,9 @@ Untuk mulai bekerja, gunakan README lalu halaman nama sendiri. Daftar berikut di
 
 | Yang dicari | Halaman |
 | --- | --- |
+| Pembagian tugas Modul 8 s.d. 16 per VM (Erna vs Arhasya) | [Tugas Modul 8–16](tugas/modul-8-16.md) |
+| Pengembangan & test mandiri 1 laptop = 1 VM via SSH + Nginx | [Pengembangan Terdistribusi](PENGEMBANGAN-TERDISTRIBUSI.md) |
+| Study Case dan 8 skenario uji (`SC-01`..`SC-08`) | [Study Case](STUDY-CASE.md) |
 | Aplikasi yang harus bisa diperlihatkan saat selesai | [Contoh hasil di README](../README.md#hasil-aplikasi) |
 | Hasil file dan perilaku peran masing-masing | [Hasil Erna](tugas/erna.md#hasil-branch), [hasil Arhasya](tugas/arhasya.md#hasil-branch) |
 | Siapa mengerjakan apa dan sudah sampai mana | [Daftar tugas](tugas/index.md) |

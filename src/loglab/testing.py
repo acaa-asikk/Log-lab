@@ -11,7 +11,7 @@ from .events import validate_event, validate_source_status, utc_now, parse_utc
 
 
 def fixture(name: str) -> dict:
-    allowed = {'login-success', 'login-failure', 'stored-receipt', 'source-status'}
+    allowed = {'login-success', 'login-failure', 'stored-receipt', 'source-status', 'model-predictions'}
     if name not in allowed:
         raise ValueError('unknown shared fixture')
     return json.loads((ROOT / 'tests/fixtures' / (name + '.json')).read_text(encoding='utf-8'))

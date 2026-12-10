@@ -2,15 +2,18 @@
 
 LogLab adalah proyek latihan untuk melihat bagaimana catatan login dikirim, disimpan, dan diperiksa. Penguji mencoba login memakai akun fiktif. Aplikasi mencatat percobaan itu, lalu halaman pemantauan memperlihatkan kejadian dan hasil analisisnya. Dengan proyek ini, tim belajar menulis kode, menguji, menggunakan Git, dan menghubungkan dua aplikasi pada dua VM.
 
-<a href="docs/tugas/erna.md"><kbd>Saya Erna</kbd></a> <a href="docs/tugas/arhasya.md"><kbd>Saya Arhasya</kbd></a> <a href="docs/architecture/BASELINE.md"><kbd>Aturan bersama</kbd></a> <a href="#hasil-aplikasi"><kbd>Hasil yang dituju</kbd></a> <a href="docs/tugas/index.md"><kbd>Daftar tugas tim</kbd></a>
+<a href="docs/tugas/erna.md"><kbd>Saya Erna</kbd></a> <a href="docs/tugas/arhasya.md"><kbd>Saya Arhasya</kbd></a> <a href="docs/tugas/modul-8-16.md"><kbd>Tugas Modul 8–16</kbd></a> <a href="docs/PENGEMBANGAN-TERDISTRIBUSI.md"><kbd>1 Laptop = 1 VM (SSH/Nginx)</kbd></a> <a href="docs/STUDY-CASE.md"><kbd>Study Case SC-01..08</kbd></a> <a href="docs/architecture/BASELINE.md"><kbd>Aturan bersama</kbd></a>
 
 ## Bagaimana memakai repo ini
 
-Jika baru bergabung, baca halaman ini sampai bagian pembagian pekerjaan. Sesudah itu buka tombol nama sendiri. Panduan anggota menjelaskan file yang harus dibuat, urutan menulis kode, tes, bentuk hasil branch, dan cara menyerahkan pekerjaan. Kamu tidak perlu memilih dari banyak dokumen untuk mulai.
+Jika baru bergabung, baca halaman ini sampai bagian pembagian pekerjaan. Sesudah itu buka tombol nama sendiri atau halaman **Tugas Modul 8–16**. Untuk mengerjakan cukup **1 VM per laptop lewat SSH** tanpa menunggu VM anggota lain, ikuti [panduan pengembangan terdistribusi](docs/PENGEMBANGAN-TERDISTRIBUSI.md) dan [Study Case SC-01..08](docs/STUDY-CASE.md).
 
 | Kamu ingin tahu | Buka |
 | --- | --- |
-| Apa yang harus saya tulis dan hasil akhirnya seperti apa | [Erna](docs/tugas/erna.md) atau [Arhasya](docs/tugas/arhasya.md) |
+| Pembagian tugas spesifik Modul 8 s.d. 16 untuk Erna & Arhasya | [Tugas Modul 8–16](docs/tugas/modul-8-16.md) |
+| Cara coding & test mandiri 1 VM per laptop (SSH + `peer_sim` + Nginx) | [Pengembangan Terdistribusi](docs/PENGEMBANGAN-TERDISTRIBUSI.md) |
+| Studi kasus resmi dan 8 skenario uji (`SC-01`..`SC-08`) | [Study Case & Skenario](docs/STUDY-CASE.md) |
+| Apa yang harus saya tulis pada fase awal (F-01–F-05, E-01–E-06, R-01–R-07) | [Erna](docs/tugas/erna.md) atau [Arhasya](docs/tugas/arhasya.md) |
 | Apa aturan OS, alamat, versi dan file bersama | [Aturan dasar proyek](docs/architecture/BASELINE.md) |
 | Aplikasi yang selesai harus bisa apa | [Contoh hasil di bawah](#hasil-aplikasi) |
 | Bedanya laptop, VM, SSH, folder dan branch | [Folder dan terminal](docs/tugas/bersama.md#folder-dan-terminal) |
@@ -79,6 +82,9 @@ Clone dan coding lokal tidak membutuhkan izin push. Jika push ditolak, pemilik r
 | `make lab-bundle` / `make setup-source` / `make setup-monitor` | Bundle lab (host) dan pemasangan peran (VM); lihat OPERASI-VM |
 | `make check-contract` | Memeriksa JSON, versi untuk manusia, tabel dan contoh env |
 | `make test-contract` | Hanya tes alat pemeriksa konfigurasi |
+| `make peer-monitor` / `make peer-source` | Simulator HTTPS mandiri agar Erna/Arhasya bisa test tanpa saling menunggu |
+| `make generate-dataset` / `make train-model` | Membuat dataset 60 run dan paket model baseline `models/baseline-v1` (F-05) |
+| `make dev-sync VM_HOST=... ROLE=...` | Sinkron cepat `src/` ke VM lewat SSH dan restart service |
 | `python3 scripts/check_iso.py /path/ke/ISO` | Memeriksa nama dan SHA-256 installer yang sudah diunduh |
 
 `make lab-bundle` (di host) membuat env/TLS/akun lab di luar Git; `sudo make setup-source LOGLAB_BUNDLE=...` dan `sudo make setup-monitor LOGLAB_BUNDLE=...` memasang service di VM; langkah lengkap di [docs/OPERASI-VM.md](docs/OPERASI-VM.md). Skrip belum dibuktikan pada VM sampai ada output uji nyata. `make dev-setup` menyiapkan coding, bukan memasang aplikasi atau membuat VM.

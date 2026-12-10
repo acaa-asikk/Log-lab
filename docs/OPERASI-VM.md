@@ -27,12 +27,13 @@ make dev-setup                       # butuh internet sementara (NAT) untuk pip;
 
 ## 3. Pasang peran
 
-VM A (Source) dan VM B (Monitor). Skrip idempoten dan tidak menimpa berkas yang sudah ada di `/etc/loglab`.
+VM A (Source) dan VM B (Monitor). Skrip idempoten dan tidak menimpa berkas yang sudah ada di `/etc/loglab`. Pada `setup-monitor`, jika `/var/lib/loglab/model.json` belum ada dan paket model baseline tersedia di `models/baseline-v1/`, skrip otomatis memasang `model.json` dan `model.json.sha256` dengan kepemilikan `loglab-svc`.
 
 ```bash
 sudo make setup-source  LOGLAB_BUNDLE=$HOME/bundle    # VM A
 sudo make setup-monitor LOGLAB_BUNDLE=$HOME/bundle    # VM B
-# Bila masih SSH lewat NAT dan firewall belum boleh aktif: tambahkan LOGLAB_SKIP_FIREWALL=1
+# Bila masih SSH lewat NAT, memakai dev-remote, atau firewall belum boleh aktif:
+# tambahkan LOGLAB_SKIP_FIREWALL=1 (atau LOGLAB_ALLOW_CIDR=<subnet> pada dev-remote)
 ```
 
 Kode keluar khusus: `3` = IP host-only belum terpasang di VM; `4` = `/etc/loglab/test-accounts.json` belum ada (Source). Setelah diperbaiki, jalankan perintah yang sama lagi.

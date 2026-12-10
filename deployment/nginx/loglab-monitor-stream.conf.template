@@ -1,0 +1,22 @@
+# Nginx Stream TLS Passthrough untuk Monitor (dipasang di Host Laptop B atau gateway VM B).
+# Gunakan blok ini di /etc/nginx/nginx.conf (level top-level, BUKAN di dalam `http {}`).
+# Kelebihan: Uvicorn di VM Monitor tetap memegang TLS end-to-end; private key tidak perlu disalin ke Nginx.
+#
+# Prasyarat:
+#   - Paket `nginx` + modul stream aktif (`nginx -V` mengandung `--with-stream` atau `libnginx-mod-stream`).
+#   - VM Monitor dapat dijangkau dari host Laptop B pada `172.16.202.22:8443` (atau IP VM aktual).
+#   - Sertifikat VM Monitor (`/etc/loglab/tls.crt`) sudah memuat SAN IP LAN/VPN Laptop B atau `DNS:loglab-monitor.internal`.
+
+stream {
+    upstream loglab_monitor_tls {
+        server 172.16.202.22:8443;
+    }
+
+    server {
+        # Ganti jika port 8443 di host dipakai proses lain; sesuaikan LOGLAB_MONITOR_URL di Source.
+        listen 0.0.0.0:8443;
+        proxy_connect_timeout 3s;
+        proxy_timeout 60s;
+        proxy_pass loglab_monitor_tls;
+    }
+}

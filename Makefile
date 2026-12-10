@@ -4,7 +4,7 @@ ROLE ?= source
 
 LOGLAB_BUNDLE_OUT ?= $(HOME)/loglab-bundle
 
-.PHONY: help check-contract test-contract dev-setup test first-check lab-bundle setup-source setup-monitor container-private container-build container-up container-check container-e2e container-down
+.PHONY: help check-contract test-contract dev-setup test first-check lab-bundle setup-source setup-monitor container-private container-build container-up container-check container-e2e container-down peer-monitor peer-source generate-dataset train-model dev-sync
 help:
 	@echo "dev-setup     : siapkan .venv Python 3.13, install lock, jalankan tes fondasi"
 	@echo "first-check ROLE=source|monitor : contoh fondasi, bukan aplikasi asli"
@@ -16,6 +16,10 @@ help:
 	@echo "container-private : (lab) buat folder privat uji di LOGLAB_PRIVATE_DIR (default ~/loglab-private, di luar Git)"
 	@echo "container-build / container-up / container-check / container-down : Modul 7, dua service container"
 	@echo "container-e2e : build, start, health, login, dan cek event di Monitor"
+	@echo "peer-monitor  : (Erna) jalankan HTTPS Monitor simulator mandiri (lihat docs/PENGEMBANGAN-TERDISTRIBUSI.md)"
+	@echo "peer-source   : (Arhasya) kirim skenario SC-01..SC-08 via HTTPS ke Monitor (butuh MONITOR_URL, CA, ENV_FILE)"
+	@echo "generate-dataset / train-model : latih dan verifikasi paket model baseline F-05 (models/baseline-v1)"
+	@echo "dev-sync      : sinkronkan src/ dan restart service di VM dev (butuh VM_HOST=user@ip ROLE=source|monitor)"
 
 check-contract:
 	$(PYTHON) scripts/check_contract.py
@@ -61,3 +65,26 @@ container-e2e:
 
 container-down:
 	LOGLAB_PRIVATE_DIR="$(LOGLAB_PRIVATE_DIR)" $(COMPOSE) down
+
+PEER_PORT ?= 9443
+MONITOR_URL ?= https://127.0.0.1:8443
+SCENARIO ?= all
+MODEL_OUT ?= models/baseline-v1
+DATASET_OUT ?= $(MODEL_OUT)
+
+peer-monitor:
+	$(VENV_PYTHON) -m loglab.peer_sim monitor --port "$(PEER_PORT)" $(if $(ENV_FILE),--env-file "$(ENV_FILE)") $(if $(CERT),--cert "$(CERT)" --key "$(KEY)")
+
+peer-source:
+	$(VENV_PYTHON) -m loglab.peer_sim source --monitor-url "$(MONITOR_URL)" --ca "$(CA)" --scenario "$(SCENARIO)" $(if $(ENV_FILE),--env-file "$(ENV_FILE)") $(if $(STATE_FILE),--state-file "$(STATE_FILE)")
+
+generate-dataset:
+	$(PYTHON) scripts/generate_dataset.py --out "$(DATASET_OUT)"
+
+train-model:
+	$(PYTHON) scripts/train_model.py --out "$(MODEL_OUT)"
+
+dev-sync:
+	@test -n "$(VM_HOST)" || { echo "Set VM_HOST=loglab@<ip-vm>"; exit 2; }
+	rsync -az --delete src/ "$(VM_HOST):~/LogLab/src/"
+	ssh "$(VM_HOST)" "sudo systemctl restart loglab-$(ROLE)"

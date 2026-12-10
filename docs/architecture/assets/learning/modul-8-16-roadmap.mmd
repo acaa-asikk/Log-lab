@@ -1,0 +1,38 @@
+%%{init: {"theme":"neutral","themeVariables":{"fontFamily":"Arial","fontSize":"17px"},"flowchart":{"htmlLabels":false,"nodeSpacing":25,"rankSpacing":40}}}%%
+flowchart LR
+    M8["M08 Baseline Review
+Tag baseline-v1 & Audit"] --> E9["Erna VM A: M09 Deploy dev-remote
+& Setup Source"]
+    M8 --> A9["Arhasya VM B: M09 Deploy Monitor
++ Nginx + model.json"]
+
+    E9 --> E10["Erna M10: Log & Health Source
++ Uji peer_sim monitor"]
+    A9 --> A10["Arhasya M10: Log, Health &
+Inference Latency Monitor"]
+
+    E10 --> E11["Erna M11: Pipeline Lokal Source
+build-test-deploy-smoke"]
+    A10 --> A11["Arhasya M11: Pipeline Lokal Monitor
++ Cek Checksum Model"]
+
+    E11 --> E12["Erna M12: Hardening Source
+nftables, ACL, non-root"]
+    A11 --> A12["Arhasya M12: Hardening Monitor,
+Nginx Payload Limit & Secret"]
+
+    E12 --> E13["Erna M13: Outage 60s via peer_sim
+& Source Backup/Restore"]
+    A12 --> A13["Arhasya M13: Model Corrupt Drill
+& Monitor Restore Drill"]
+
+    E13 --> E14["Erna M14: SLI/SLO Source
+Login Latency & Outbox Recovery"]
+    A13 --> A14["Arhasya M14: SLI/SLO Monitor
+Load Test peer_sim & Inference p95"]
+
+    E14 --> M15["M15 Konsolidasi & Uji Gabungan
+final-candidate + End-to-End"]
+    A14 --> M15
+    M15 --> M16["M16 Demo & Technical Defense
+Individu sesuai VM masing-masing"]

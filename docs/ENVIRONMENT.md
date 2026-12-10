@@ -12,6 +12,7 @@ Materi membedakan empat environment; repo memakai tiga branch (syarat dosen). Pe
 | Testing | GitHub Actions (Python 3.13) dan `make test` lokal | push/PR ke `dev` | `tests/fixtures`, DB temporer; terpisah dari data VM | Terbatas | Terkelola |
 | Staging | Dua VM host-only (Source `.21`, Monitor `.22`), uji pasangan I-02 | `staging` | env privat dari bundle, akun `demo-user-01/02`, TLS CA lab | Terkontrol | Terjadwal (PR promosi) |
 | Production | Dua VM yang sama untuk demo final | `production` | struktur env sama dengan staging, DB dikosongkan sebelum demo | Sangat terkontrol | Terkendali (PR + tag) |
+| Dev-Remote (lintas laptop) | 1 VM per laptop (`LOGLAB_NETWORK_PROFILE=dev-remote`) + Nginx/VPN + `peer_sim` | `dev` / feature branch | Env `config/*.dev-remote.example.env`, CA & bundle `make_lab_bundle.py --profile dev-remote` | Per anggota via SSH | Cepat (`make dev-sync`), bukan untuk acceptance final |
 | Container (laptop, Modul 7) | Laptop host, image `loglab-app:1.1.0` lewat `docker compose` | `dev` (tag `baseline-m07`) | env dari `config/*.example.env` dan folder privat di luar Git (`make container-private`) | Pengembang laptop | Terkelola per commit; belum diuji di VM |
 
 Staging dan production memakai VM yang sama karena hanya ada dua VM. Perbedaannya disengaja dan terdokumentasi: branch yang di-checkout dan data. Pindah branch tidak menghapus `/var/lib/loglab`; lihat prosedur backup dan reset di [OPERASI-VM.md](OPERASI-VM.md).

@@ -1,0 +1,33 @@
+# Nginx HTTPS Reverse Proxy (terminasi TLS di Nginx, cocok di dalam `http {}` atau `/etc/nginx/sites-available/`).
+# Gunakan template ini bila ingin Nginx memeriksa header, membatasi payload, atau memisahkan sertifikat publik LAN.
+#
+# Ganti placeholder `__MONITOR_UPSTREAM__`, `__SSL_CERT__`, `__SSL_KEY__`, `__CA_CERT__` sebelum mengaktifkan.
+
+server {
+    listen 0.0.0.0:8443 ssl;
+    server_name loglab-monitor.internal _;
+
+    ssl_certificate     __SSL_CERT__;
+    ssl_certificate_key __SSL_KEY__;
+    ssl_protocols       TLSv1.2 TLSv1.3;
+
+    # Sesuai batas payload LogLab EP-04 (8 KiB per event + overhead header).
+    client_max_body_size 16k;
+    server_tokens off;
+
+    location / {
+        proxy_pass https://__MONITOR_UPSTREAM__;
+        proxy_ssl_trusted_certificate __CA_CERT__;
+        proxy_ssl_verify on;
+        proxy_ssl_verify_depth 2;
+        proxy_ssl_name loglab-monitor.internal;
+
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_pass_header Authorization;
+
+        proxy_connect_timeout 3s;
+        proxy_read_timeout 15s;
+    }
+}

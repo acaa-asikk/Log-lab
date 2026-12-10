@@ -59,10 +59,12 @@ backup-pc/
 .DS_Store
 Thumbs.db
 
-# Semua env runtime diabaikan; hanya dua template publik kontrak dilacak.
+# Semua env runtime diabaikan; hanya template publik yang dilacak.
 *.env
 !config/source.example.env
 !config/monitor.example.env
+!config/source.dev-remote.example.env
+!config/monitor.dev-remote.example.env
 !.env.example
 
 # Bundle konfigurasi lab (secret hasil make lab-bundle) dan daftar akun uji

@@ -1,0 +1,4 @@
+# Dependency opsional untuk training model ML offline di mesin pengembang (F-05).
+# TIDAK dipasang ke runtime VM Monitor maupun image container (`requirements.lock`).
+scikit-learn>=1.5,<1.7
+numpy>=2.0,<2.3

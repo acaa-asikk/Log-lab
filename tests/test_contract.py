@@ -189,6 +189,36 @@ class ContractTests(unittest.TestCase):
             self.assertEqual(code, 1)
             self.assertNotIn(sentinel, out.getvalue() + err.getvalue())
 
+    def test_dev_remote_profile_allows_nginx_url_and_custom_bind_while_keeping_security(self):
+        src = self.values('source')
+        src['LOGLAB_NETWORK_PROFILE'] = 'dev-remote'
+        src['LOGLAB_BIND_HOST'] = '0.0.0.0'
+        src['LOGLAB_MONITOR_URL'] = 'https://monitor.tim-loglab.internal:8443'
+        mon = self.values('monitor')
+        mon['LOGLAB_NETWORK_PROFILE'] = 'dev-remote'
+        mon['LOGLAB_BIND_HOST'] = '0.0.0.0'
+        contract.validate_pair(self.c, src, mon)
+
+        bad_http = dict(src, LOGLAB_MONITOR_URL='http://monitor.tim-loglab.internal:8443')
+        bad_path = dict(src, LOGLAB_MONITOR_URL='https://monitor.tim-loglab.internal:8443/api')
+        bad_slash = dict(src, LOGLAB_MONITOR_URL='https://monitor.tim-loglab.internal:8443/')
+        bad_prof = dict(src, LOGLAB_NETWORK_PROFILE='public-open')
+        bad_secret = dict(src, LOGLAB_SOURCE_TOKEN='0' * 64)
+        for bad in (bad_http, bad_path, bad_slash, bad_prof, bad_secret):
+            with self.assertRaises(contract.ContractError):
+                contract.validate_env(self.c, 'source', bad)
+
+    def test_dev_remote_templates_parse_and_validate_with_synthetic_secrets(self):
+        for role in ('source', 'monitor'):
+            tpl = contract.parse_env(contract.ROOT / f'config/{role}.dev-remote.example.env')
+            vals = self.values(role)
+            tpl['LOGLAB_SOURCE_TOKEN'] = vals['LOGLAB_SOURCE_TOKEN']
+            if role == 'source':
+                tpl['LOGLAB_PSEUDONYM_KEY'] = vals['LOGLAB_PSEUDONYM_KEY']
+            else:
+                tpl['LOGLAB_OPERATOR_PASSWORD_HASH'] = vals['LOGLAB_OPERATOR_PASSWORD_HASH']
+            contract.validate_env(self.c, role, tpl)
+
 
 if __name__ == '__main__':
     unittest.main()

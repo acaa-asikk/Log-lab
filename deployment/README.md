@@ -1,6 +1,6 @@
 # Deployment Debian
 
-Direktori ini memuat provisioning guest, unit systemd, dan aturan firewall. Gunakan `source/` untuk A, `monitor/` untuk B, serta `common/` hanya untuk kebutuhan bersama yang nyata. Direktori peran dibuat saat sudah berisi berkas implementasi.
+Direktori ini memuat provisioning guest, unit systemd, dan aturan firewall. Gunakan `source/` untuk A, `monitor/` untuk B, `nginx/` untuk reverse proxy/port forwarding lintas laptop (`dev-remote`), `container/` untuk baseline Docker Modul 7, serta `common/` hanya untuk kebutuhan bersama yang nyata. Direktori peran dibuat saat sudah berisi berkas implementasi.
 
 Rencana antarmuka setup adalah `make setup-source` dan `make setup-monitor` dari root repo di guest Debian. Root Makefile menjadi wrapper tipis untuk skrip di sini. Target `make setup-source` dan `make setup-monitor` memanggil `deployment/<peran>/setup.sh`; langkah lengkapnya ada di [docs/OPERASI-VM.md](../docs/OPERASI-VM.md). Guest harus sudah terpasang, memiliki Git/Make dan akses paket sementara, serta konfigurasi jaringan VMware yang sesuai; target aplikasi tidak otomatis membuat VM dari Windows kosong.
 

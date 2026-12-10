@@ -27,6 +27,30 @@ PYTHON="${PROJECT_DIR}/.venv/bin/python"
 say()  { printf '==> %s\n' "$*"; }
 fail() { printf 'GAGAL: %s\n' "$*" >&2; exit 1; }
 
+env_value() {
+    local key="$1"
+    [ -f "$ENV_FILE" ] || return 0
+    awk -F= -v k="$key" '$1 == k { print substr($0, index($0, "=") + 1); exit }' "$ENV_FILE"
+}
+
+runtime_profile() {
+    local p
+    p="$(env_value LOGLAB_NETWORK_PROFILE)"
+    printf '%s\n' "${p:-vmware-host-only}"
+}
+
+runtime_bind_host() {
+    local h
+    h="$(env_value LOGLAB_BIND_HOST)"
+    printf '%s\n' "${h:-$SOURCE_IP}"
+}
+
+runtime_port() {
+    local p
+    p="$(env_value LOGLAB_PORT)"
+    printf '%s\n' "${p:-$SOURCE_PORT}"
+}
+
 check_root() {
     [ "$(id -u)" -eq 0 ] || fail "jalankan dengan sudo: sudo bash deployment/source/setup.sh"
 }
@@ -133,7 +157,7 @@ MSG
 
 check_tls() {
     say "Memeriksa sertifikat TLS"
-    local file
+    local file profile bind_host san_out
     for file in ca.crt tls.crt tls.key; do
         [ -s "${CONF_DIR}/${file}" ] || fail "${CONF_DIR}/${file} belum ada. Minta CA/sertifikat lab dari integrator (SAN harus IP ${SOURCE_IP})."
     done
@@ -141,8 +165,19 @@ check_tls() {
     chmod 0640 "${CONF_DIR}/tls.key"
     chmod 0644 "${CONF_DIR}/tls.crt" "${CONF_DIR}/ca.crt"
     openssl verify -CAfile "${CONF_DIR}/ca.crt" "${CONF_DIR}/tls.crt" >/dev/null || fail "tls.crt tidak diterbitkan oleh ca.crt"
-    openssl x509 -in "${CONF_DIR}/tls.crt" -noout -ext subjectAltName | grep -q "IP Address:${SOURCE_IP}" \
-        || fail "SAN sertifikat tidak memuat IP ${SOURCE_IP}"
+    profile="$(runtime_profile)"
+    bind_host="$(runtime_bind_host)"
+    san_out="$(openssl x509 -in "${CONF_DIR}/tls.crt" -noout -ext subjectAltName)"
+    if [ "$profile" = "dev-remote" ]; then
+        if [ "$bind_host" = "0.0.0.0" ] || [ "$bind_host" = "::" ]; then
+            printf '%s\n' "$san_out" | grep -qE "IP Address:|DNS:" || fail "SAN sertifikat dev-remote harus memuat IP atau DNS"
+        else
+            printf '%s\n' "$san_out" | grep -qE "(IP Address|DNS):${bind_host}" || fail "SAN sertifikat tidak memuat ${bind_host}"
+        fi
+    else
+        printf '%s\n' "$san_out" | grep -q "IP Address:${SOURCE_IP}" \
+            || fail "SAN sertifikat tidak memuat IP ${SOURCE_IP}"
+    fi
     runuser -u "$SERVICE_USER" -- test -r "${CONF_DIR}/tls.key" || fail "${SERVICE_USER} tidak bisa membaca tls.key"
     if [ -e "${CONF_DIR}/ca.key" ]; then
         printf 'PERINGATAN: %s/ca.key ada di VM ini. Kontrak melarang private key CA di VM; pindahkan ke tempat privat.\n' "$CONF_DIR" >&2
@@ -173,6 +208,43 @@ install_firewall() {
         say "Firewall dilewati (LOGLAB_SKIP_FIREWALL=1)"
         return 0
     fi
+    local profile nft_src port
+    profile="$(runtime_profile)"
+    port="$(runtime_port)"
+    if [ "$profile" = "dev-remote" ]; then
+        if [ -z "${LOGLAB_ALLOW_CIDR:-}" ]; then
+            say "PERINGATAN: mode dev-remote aktif tanpa LOGLAB_ALLOW_CIDR; firewall tidak ditimpa agar SSH NAT/LAN tidak terputus."
+            say "Jika ingin firewall aktif di mode dev-remote, pasang LOGLAB_ALLOW_CIDR=<subnet-host/vpn> lalu jalankan ulang."
+            return 0
+        fi
+        nft_src="$(mktemp)"
+        cat > "$nft_src" <<NFT
+#!/usr/sbin/nft -f
+flush ruleset
+table inet loglab_source {
+    chain input {
+        type filter hook input priority filter; policy drop;
+        ct state established,related accept
+        ct state invalid drop
+        iifname "lo" accept
+        udp sport 67 udp dport 68 accept
+        ip saddr ${LOGLAB_ALLOW_CIDR} tcp dport { 22, ${port} } accept
+        ip saddr ${LOGLAB_ALLOW_CIDR} icmp type echo-request accept
+    }
+    chain forward { type filter hook forward priority filter; policy drop; }
+    chain output { type filter hook output priority filter; policy accept; }
+}
+NFT
+        nft -c -f "$nft_src" || { rm -f "$nft_src"; fail "sintaks firewall dev-remote ditolak nft"; }
+        if [ -e /etc/nftables.conf ] && [ ! -e /etc/nftables.conf.pre-loglab ]; then
+            cp -p /etc/nftables.conf /etc/nftables.conf.pre-loglab
+        fi
+        install -m 0644 -o root -g root "$nft_src" /etc/nftables.conf
+        rm -f "$nft_src"
+        systemctl enable nftables >/dev/null
+        systemctl restart nftables
+        return 0
+    fi
     say "Memasang firewall (default-deny; hanya host)"
     nft -c -f "${HERE}/source.nft" || fail "sintaks source.nft ditolak nft; firewall lama tidak diubah"
     if [ -e /etc/nftables.conf ] && [ ! -e /etc/nftables.conf.pre-loglab ]; then
@@ -185,13 +257,21 @@ install_firewall() {
 }
 
 has_source_ip() {
+    local profile bind_host
+    profile="$(runtime_profile)"
+    bind_host="$(runtime_bind_host)"
+    if [ "$profile" = "dev-remote" ]; then
+        [ "$bind_host" = "0.0.0.0" ] || [ "$bind_host" = "::" ] && return 0
+        ip -4 -o addr show | grep -q " ${bind_host}/" && return 0
+        return 1
+    fi
     ip -4 -o addr show | grep -q " ${SOURCE_IP}/"
 }
 
 start_service() {
     systemctl enable loglab-source.service >/dev/null
     if ! has_source_ip; then
-        printf 'BELUM SIAP: IP %s belum terpasang di VM ini. Atur adapter host-only (IP statis), lalu jalankan setup lagi.\n' "$SOURCE_IP" >&2
+        printf 'BELUM SIAP: IP %s belum terpasang di VM ini. Atur adapter host-only (IP statis), lalu jalankan setup lagi.\n' "$(runtime_bind_host)" >&2
         exit 3
     fi
     say "Menjalankan loglab-source.service"
@@ -200,8 +280,16 @@ start_service() {
 
 health_check() {
     say "Menunggu /health lewat HTTPS dengan CA lab"
+    local bind_host port probe_host url
+    bind_host="$(runtime_bind_host)"
+    port="$(runtime_port)"
+    probe_host="$bind_host"
+    if [ "$bind_host" = "0.0.0.0" ] || [ "$bind_host" = "::" ]; then
+        probe_host="127.0.0.1"
+    fi
+    url="https://${probe_host}:${port}/health"
     for _ in $(seq 1 30); do
-        if curl -fsS --cacert "${CONF_DIR}/ca.crt" "https://${SOURCE_IP}:${SOURCE_PORT}/health" 2>/dev/null | grep -q '"state":"ready"'; then
+        if curl -fsS --cacert "${CONF_DIR}/ca.crt" "$url" 2>/dev/null | grep -q '"state":"ready"'; then
             say "SIAP: Source menjawab health. Ini baru bukti proses hidup, bukan bukti event sampai ke Monitor."
             return 0
         fi

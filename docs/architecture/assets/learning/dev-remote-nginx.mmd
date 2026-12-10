@@ -1,0 +1,35 @@
+%%{init: {"theme":"neutral","themeVariables":{"fontFamily":"Arial","fontSize":"18px"},"flowchart":{"htmlLabels":false,"nodeSpacing":35,"rankSpacing":45}}}%%
+flowchart TB
+    subgraph ERNA["Laptop Erna - Cukup 1 VM via SSH"]
+        direction TB
+        SSH_E["Terminal Host Erna
+SSH ke VM A"] --> VMA["VM A Source
+loglab-source.service + SQLite"]
+        PM["Uji Mandiri: peer_sim monitor
+HTTPS + Simulasi 503/429/Bad Receipt"]
+        VMA <-->|"Test kapan saja tanpa VM B"| PM
+    end
+
+    subgraph ARHASYA["Laptop Arhasya - Cukup 1 VM via SSH"]
+        direction TB
+        SSH_A["Terminal Host Arhasya
+SSH ke VM B"] --> VMB["VM B Monitor
+loglab-monitor.service + model.json"]
+        PS["Uji Mandiri: peer_sim source
+Kirim SC-01..SC-08 & Load Test HTTPS"]
+        PS -->|"Test kapan saja tanpa VM A"| VMB
+    end
+
+    subgraph REMOTE["Uji Gabungan Lintas 2 Laptop - Profil dev-remote"]
+        direction LR
+        VMA2["VM A Source
+LOGLAB_NETWORK_PROFILE=dev-remote"] -->|"HTTPS + Bearer Token + CA"| NGX["Nginx Port Forwarding / Tunnel
+Host Laptop B :8443"]
+        NGX -->|"TLS Passthrough / Proxy Pass"| VMB2["VM B Monitor
+172.16.202.22:8443"]
+    end
+
+    ERNA --> REMOTE
+    ARHASYA --> REMOTE
+    REMOTE -->|"Promosi staging/production (M15-M16)"| FINAL["Acceptance Final
+2 VM pada 1 Host vmware-host-only"]

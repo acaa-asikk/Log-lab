@@ -1,0 +1,64 @@
+{
+  "backend": "pure",
+  "dataset_sha256": "ef2e124b1314182d9fd3d588a5feffc54d7f1112658eceb66aac4e7ccef0ad46",
+  "evaluation_summary": {
+    "dummy": {
+      "accuracy": 0.61194,
+      "average_precision": 0.407731,
+      "conditional_recall": 0.0,
+      "coverage": 1.0,
+      "effective_recall": 0.0,
+      "f1_suspicious": 0.0,
+      "fpr": 0.0,
+      "macro_f1": 0.37963,
+      "precision": null
+    },
+    "ml": {
+      "accuracy": 1.0,
+      "average_precision": 1.0,
+      "conditional_recall": 1.0,
+      "coverage": 1.0,
+      "effective_recall": 1.0,
+      "f1_suspicious": 1.0,
+      "fpr": 0.0,
+      "macro_f1": 1.0,
+      "precision": 1.0
+    },
+    "rules": {
+      "accuracy": 0.970149,
+      "average_precision": 0.969719,
+      "conditional_recall": 0.923077,
+      "coverage": 1.0,
+      "effective_recall": 0.923077,
+      "f1_suspicious": 0.96,
+      "fpr": 0.0,
+      "macro_f1": 0.968095,
+      "precision": 1.0
+    }
+  },
+  "git": {
+    "commit": null,
+    "dirty": null
+  },
+  "hyperparameters": {
+    "C": 1.0,
+    "class_weight": "balanced",
+    "max_iter": 1000,
+    "seed": 42,
+    "solver": "lbfgs"
+  },
+  "max_train_runtime_parity_diff": 0.0,
+  "model_sha256": "f629e10053119f6b4cf780195c204956e973cdd28755dc4efc5506e4a861e040",
+  "model_version": "lr-baseline-1.0.0",
+  "python_version": "3.13.18",
+  "schema_version": "login-window-v1",
+  "source_hashes": {
+    "src/loglab/dataset.py": "6b5a34799cd2217509bc70b2906d0234740078bde7a733937476723b51539e56",
+    "src/loglab/features.py": "e5e43f4884c9e6b402ec6e96f125985ec9c2a61060fbf9f4098d19b0bf4a117f",
+    "src/loglab/model.py": "41afb14125dd114ca1d249e555687a5f48ee25d6db788b2096968851684ac0ec",
+    "src/loglab/training.py": "a82e9cbd8c43cabb879d25e01e6851d5b8a0ee346b1e6e08d96300d427c1865f"
+  },
+  "split_sha256": "4fe4cc38937ea424a8d8e192720d97aab6157a7d4d7e45a47616051f5033d84c",
+  "threshold": 0.8,
+  "trained_at_utc": "2026-12-10T04:19:30Z"
+}

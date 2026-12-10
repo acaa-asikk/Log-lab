@@ -1,0 +1,34 @@
+%%{init: {"theme":"neutral","themeVariables":{"fontFamily":"Arial","fontSize":"18px"},"flowchart":{"htmlLabels":false,"nodeSpacing":30,"rankSpacing":45}}}%%
+flowchart LR
+    subgraph INPUT["Skenario Input pada Source / peer_sim"]
+        SC123["SC-01, SC-02, SC-03
+Normal, Typo <=3x, Jam Sibuk"]
+        SC45["SC-04, SC-05
+Brute-Force >=10x & Account Sweep >=5 akun"]
+        SC6["SC-06 Borderline
+7-9 gagal beruntun di bawah ambang Rules=10"]
+        SC7["SC-07 Gangguan 60s
+Monitor mati lalu hidup lagi"]
+        SC8["SC-08 Data Tidak Layak
+Window OPEN / Heartbeat STALE / Clock Skew >2s"]
+    end
+
+    PIPE["Source Outbox -> HTTPS -> Monitor Ingest"]
+    GATE{"Quality Gate
+Monitor analysis.py"}
+
+    SC123 --> PIPE
+    SC45 --> PIPE
+    SC6 --> PIPE
+    SC7 -->|"Pending -> Retry Backoff -> Idempoten"| PIPE
+    SC8 --> PIPE
+
+    PIPE --> GATE
+    GATE -->|"Data Lengkap = READY"| EVAL["Evaluasi Ganda"]
+    GATE -->|"Data Belum Layak"| INEL["Status: OPEN / STALE / INCOMPLETE
+Ditolak dari label normal palsu"]
+
+    EVAL --> R1["SC-01..03: Rules=normal | ML=normal"]
+    EVAL --> R2["SC-04..05: Rules=suspicious | ML=suspicious"]
+    EVAL --> R3["SC-06: Rules=normal | ML=suspicious
+Bukti keunggulan Logistic Regression"]

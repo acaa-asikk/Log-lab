@@ -1,0 +1,26 @@
+# Opsional: Nginx Reverse Proxy untuk Source (Laptop A), misalnya bila penguji/browser membuka login Source
+# dari mesin lain atau ingin mengekspose Source lewat port forwarding LAN/VPN.
+
+server {
+    listen 0.0.0.0:8443 ssl;
+    server_name loglab-source.internal _;
+
+    ssl_certificate     __SSL_CERT__;
+    ssl_certificate_key __SSL_KEY__;
+    ssl_protocols       TLSv1.2 TLSv1.3;
+
+    client_max_body_size 8k;
+    server_tokens off;
+
+    location / {
+        proxy_pass https://__SOURCE_UPSTREAM__;
+        proxy_ssl_trusted_certificate __CA_CERT__;
+        proxy_ssl_verify on;
+        proxy_ssl_verify_depth 2;
+        proxy_ssl_name loglab-source.internal;
+
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto https;
+    }
+}

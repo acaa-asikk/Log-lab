@@ -13,10 +13,16 @@ import json
 from pathlib import Path
 import re
 import sys
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
 START = '<!-- CONTRACT-TABLES:START -->'
 END = '<!-- CONTRACT-TABLES:END -->'
+VALID_PROFILES = ('vmware-host-only', 'dev-remote')
+_HOST_RE = re.compile(r'^[A-Za-z0-9](?:[A-Za-z0-9.-]{0,251}[A-Za-z0-9])?$')
+_ABS_PATH_RE = re.compile(r'^/[^\s\r\n]+$')
+_OP_USER_RE = re.compile(r'^[A-Za-z0-9._-]{1,64}$')
+_STRICT_FIXED_IN_DEV_REMOTE = frozenset({'LOGLAB_CONTRACT_VERSION', 'LOGLAB_ROLE', 'LOGLAB_SOURCE_ID'})
 
 
 class ContractError(ValueError):
@@ -321,14 +327,52 @@ def parse_env(path: Path) -> dict[str, str]:
     return values
 
 
+def _validate_host(value: str, role: str, key: str) -> None:
+    require(bool(value) and not any(ch.isspace() for ch in value), f'{role}: {key} must be a non-empty IP or hostname.')
+    try:
+        ipaddress.ip_address(value)
+        return
+    except ValueError:
+        require(bool(_HOST_RE.fullmatch(value)), f'{role}: {key} must be a valid IP or hostname.')
+
+
+def _validate_https_origin(value: str, role: str, key: str) -> None:
+    require(bool(value) and not any(ch.isspace() for ch in value), f'{role}: {key} must be a valid HTTPS origin.')
+    parsed = urlsplit(value)
+    require(parsed.scheme == 'https', f'{role}: {key} must use https://.')
+    require(bool(parsed.hostname) and '@' not in parsed.netloc, f'{role}: {key} must not contain userinfo and needs a host.')
+    try:
+        port = parsed.port
+    except ValueError:
+        raise ContractError(f'{role}: {key} has an invalid port.') from None
+    if port is not None:
+        require(1 <= port <= 65535, f'{role}: {key} port out of range.')
+    require(parsed.path == '' and parsed.query == '' and parsed.fragment == '',
+            f'{role}: {key} must be origin-only without path, query, fragment, or trailing slash.')
+
+
 def validate_env(c: dict, role: str, values: dict[str, str]) -> None:
     specs = role_specs(c, role)
-    require(not (set(values) - set(specs)), f'{role}: unknown or wrong-role variable present.')
-    require(not (set(specs) - set(values)), f'{role}: missing required variable.')
+    profile = values.get('LOGLAB_NETWORK_PROFILE', 'vmware-host-only')
+    require(profile in VALID_PROFILES, f'{role}: LOGLAB_NETWORK_PROFILE must be vmware-host-only or dev-remote.')
+    supplied_keys = set(values) - {'LOGLAB_NETWORK_PROFILE'}
+    require(not (supplied_keys - set(specs)), f'{role}: unknown or wrong-role variable present.')
+    require(not (set(specs) - supplied_keys), f'{role}: missing required variable.')
     for key, spec in specs.items():
         value = values[key]
         if spec['kind'] == 'fixed':
-            require(value == spec['values'][role], f'{role}: {key} differs from contract.')
+            if profile == 'vmware-host-only' or key in _STRICT_FIXED_IN_DEV_REMOTE:
+                require(value == spec['values'][role], f'{role}: {key} differs from contract.')
+            elif key == 'LOGLAB_PORT':
+                require(value.isdigit() and 1 <= int(value) <= 65535, f'{role}: LOGLAB_PORT must be 1..65535.')
+            elif key == 'LOGLAB_BIND_HOST':
+                _validate_host(value, role, key)
+            elif key == 'LOGLAB_MONITOR_URL':
+                _validate_https_origin(value, role, key)
+            elif key == 'LOGLAB_OPERATOR_USERNAME':
+                require(bool(_OP_USER_RE.fullmatch(value)), f'{role}: invalid operator username.')
+            else:
+                require(bool(_ABS_PATH_RE.fullmatch(value)), f'{role}: {key} must be an absolute path without spaces.')
         elif spec['kind'] == 'hex64':
             require(bool(re.fullmatch(r'[0-9a-f]{64}', value)) and value != '0' * 64, f'{role}: {key} must contain a provisioned lowercase hex secret.')
         else:
@@ -372,10 +416,13 @@ def main(argv=None) -> int:
         c = load_contract()
         check_repo(c, sync=args.sync)
         if args.role:
-            validate_env(c, args.role, parse_env(args.env))
-            print(f'PASS: {args.role} env matches contract {c["contract_version"]}; no values printed.')
+            env_values = parse_env(args.env)
+            validate_env(c, args.role, env_values)
+            prof = env_values.get('LOGLAB_NETWORK_PROFILE', 'vmware-host-only')
+            print(f'PASS: {args.role} env matches contract {c["contract_version"]} (profile={prof}); no values printed.')
         elif pair:
-            validate_pair(c, parse_env(args.source_env), parse_env(args.monitor_env))
+            src_values, mon_values = parse_env(args.source_env), parse_env(args.monitor_env)
+            validate_pair(c, src_values, mon_values)
             if args.source_ca:
                 check_ca_pair(args.source_ca, args.monitor_ca)
             print('PASS: env pair matches contract; source token matches; no values printed.')

@@ -1,6 +1,9 @@
 # Daftar tugas tim
 
-<a href="../../README.md"><kbd>README</kbd></a> <a href="erna.md"><kbd>Erna</kbd></a> <a href="arhasya.md"><kbd>Arhasya</kbd></a> <a href="../architecture/BASELINE.md"><kbd>Aturan bersama</kbd></a> <a href="../../README.md#hasil-aplikasi"><kbd>Hasil aplikasi</kbd></a>
+<a href="../../README.md"><kbd>README</kbd></a> <a href="erna.md"><kbd>Erna</kbd></a> <a href="arhasya.md"><kbd>Arhasya</kbd></a> <a href="modul-8-16.md"><kbd>Tugas Modul 8–16</kbd></a> <a href="../PENGEMBANGAN-TERDISTRIBUSI.md"><kbd>1 Laptop = 1 VM (SSH/Nginx)</kbd></a> <a href="../STUDY-CASE.md"><kbd>Study Case</kbd></a> <a href="../architecture/BASELINE.md"><kbd>Aturan bersama</kbd></a>
+
+> **Pembaruan Fase Lanjut (Modul 8 s.d. Modul 16):**  
+> Pembagian tugas spesifik Erna (VM A) dan Arhasya (VM B) untuk **Modul 8 sampai Modul 16**—termasuk cara kerja mandiri via SSH menggunakan `peer_sim` dan Nginx tanpa saling menunggu—tercatat lengkap di [docs/tugas/modul-8-16.md](modul-8-16.md).
 
 Pembagian nama sudah ditetapkan: **Erna menangani VM A Source**, **Arhasya menangani VM B Monitor**. Integrator adalah pemilik repo/pemimpin tim; nama penanggung jawab integrasi belum diisi. Nama Erna dan Arhasya adalah samaran kerja yang disetujui pemilik. Task ID adalah nomor pekerjaan; ID EP/AA/ML/UI/OP adalah rujukan requirement, bukan task yang berbeda.
 
@@ -24,7 +27,7 @@ Kerjakan satu task dari panduan peran. Setelah hasil dan tesnya dapat diperiksa,
 | F-02 | Penanggung jawab repo + tim | ISO/hash resmi, lock, helper event dan contoh JSON tersedia | F-01 | Siap untuk coding; secret/CA final saat deployment |
 | F-03 | Penanggung jawab repo | Helper bersama, environment, tes dan receiver simulasi | F-02 | Tersedia dan diuji pada Python 3.13 |
 | F-04 | Penanggung jawab repo | Titik awal coding mulai-v1 dan command panduan tersedia | F-03 | Siap mulai lokal; akses push tiap akun dan VM diperiksa saat dipakai |
-| F-05 | Penanggung jawab repo | Latih/evaluasi model; serahkan paket/hash dan contoh prediksi | F-02 + R-04 diterima | Belum |
+| F-05 | Penanggung jawab repo | Latih/evaluasi model; serahkan paket/hash dan contoh prediksi | F-02 + R-04 diterima | Tersedia di `dev`: `dataset.py`, `training.py`, `models/baseline-v1/` (`model.json` + `.sha256` + `model-manifest.json`), serta `tests/fixtures/model-predictions.json`; tes `test_ml_pipeline.py` lulus |
 | E-01 | Erna | Catatan resource laptop dan rencana VM Source | F-01 | Belum; bisa mulai |
 | E-02 | Erna | Guest Debian, jaringan, akses host dan workspace Git sesuai panduan | F-04 | Belum; fondasi tersedia |
 | E-03 | Erna | Kode login/outbox + unit tests dan PR pertama | E-02 | Kode dan tes masuk (PR #1); belum diverifikasi di VM |
@@ -42,6 +45,7 @@ Kerjakan satu task dari panduan peran. Setelah hasil dan tesnya dapat diperiksa,
 | I-02 | Seluruh tim | Dua peran dari commit yang sama diuji pada satu host Windows 11 | I-01 | Belum |
 | I-03 | Seluruh tim | Hasil acceptance, tag jika lulus, serta sumber/PDF artefak Modul 5 | I-02 | Belum |
 | I-04 | Seluruh tim | Baseline container Modul 7: image, compose, perintah build/run, bukti service, dan catatan masalah (`docs/KONTAINER.md`) | F-03 | Build, run, dan e2e laptop lulus; belum diuji di VM |
+| M08–M16 | Erna (VM A) + Arhasya (VM B) | Pekerjaan spesifik per modul (Baseline Review s.d. Defense) dengan uji mandiri via SSH (`peer_sim` & Nginx `dev-remote`) | Baseline M07 & F-05 | Lihat [docs/tugas/modul-8-16.md](modul-8-16.md) |
 
 E-01/R-01 dapat dikerjakan sambil Fase fondasi berjalan: membaca panduan dan mencatat prasyarat tidak memerlukan installer. E-02/R-02 memakai tag mulai-v1 yang sudah menyiapkan fondasi. Erna dan Arhasya menulis kode serta memasang VM perannya. Setiap task dapat diajukan sebagai PR kecil; jangan menahan seluruh pekerjaan sampai semua task peran selesai.
 

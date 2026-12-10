@@ -28,6 +28,7 @@ class Settings:
     operator_username: str = ''
     operator_password_hash: str = field(default='', repr=False)
     sender_lock: Path | None = None
+    network_profile: str = 'vmware-host-only'
     test_mode: bool = False
 
     @classmethod
@@ -48,6 +49,7 @@ class Settings:
             operator_username=values.get('LOGLAB_OPERATOR_USERNAME', ''),
             operator_password_hash=values.get('LOGLAB_OPERATOR_PASSWORD_HASH', ''),
             sender_lock=Path(values['LOGLAB_SENDER_LOCK']) if role == 'source' else None,
+            network_profile=values.get('LOGLAB_NETWORK_PROFILE', 'vmware-host-only'),
         )
 
     @classmethod

@@ -1,0 +1,102 @@
+{
+  "cases": [
+    {
+      "expected_label": "normal",
+      "expected_score": 0.0025361899632303153,
+      "features": {
+        "active_span_seconds": 47.0,
+        "distinct_accounts": 7,
+        "event_count": 16,
+        "failure_count": 2,
+        "failure_ratio": 0.125,
+        "max_consecutive_failures": 1,
+        "success_count": 14
+      },
+      "ground_truth_label": "normal",
+      "rules_label": "normal",
+      "sample_id": "run-010-w01"
+    },
+    {
+      "expected_label": "normal",
+      "expected_score": 0.055377777053846056,
+      "features": {
+        "active_span_seconds": 19.0,
+        "distinct_accounts": 1,
+        "event_count": 3,
+        "failure_count": 2,
+        "failure_ratio": 0.6666666666666666,
+        "max_consecutive_failures": 2,
+        "success_count": 1
+      },
+      "ground_truth_label": "normal",
+      "rules_label": "normal",
+      "sample_id": "run-010-w02"
+    },
+    {
+      "expected_label": "suspicious",
+      "expected_score": 0.9999763821226324,
+      "features": {
+        "active_span_seconds": 56.0,
+        "distinct_accounts": 6,
+        "event_count": 24,
+        "failure_count": 23,
+        "failure_ratio": 0.9583333333333334,
+        "max_consecutive_failures": 23,
+        "success_count": 1
+      },
+      "ground_truth_label": "suspicious",
+      "rules_label": "suspicious",
+      "sample_id": "run-010-w04"
+    },
+    {
+      "expected_label": "suspicious",
+      "expected_score": 0.9996921263994895,
+      "features": {
+        "active_span_seconds": 49.0,
+        "distinct_accounts": 2,
+        "event_count": 18,
+        "failure_count": 18,
+        "failure_ratio": 1.0,
+        "max_consecutive_failures": 18,
+        "success_count": 0
+      },
+      "ground_truth_label": "suspicious",
+      "rules_label": "suspicious",
+      "sample_id": "run-010-w05"
+    },
+    {
+      "expected_label": "normal",
+      "expected_score": 0.0011524629884451037,
+      "features": {
+        "active_span_seconds": 47.0,
+        "distinct_accounts": 3,
+        "event_count": 5,
+        "failure_count": 0,
+        "failure_ratio": 0.0,
+        "max_consecutive_failures": 0,
+        "success_count": 5
+      },
+      "ground_truth_label": "normal",
+      "rules_label": "normal",
+      "sample_id": "run-010-w06"
+    },
+    {
+      "expected_label": "normal",
+      "expected_score": 0.0651400295917707,
+      "features": {
+        "active_span_seconds": 27.0,
+        "distinct_accounts": 1,
+        "event_count": 3,
+        "failure_count": 2,
+        "failure_ratio": 0.6666666666666666,
+        "max_consecutive_failures": 2,
+        "success_count": 1
+      },
+      "ground_truth_label": "normal",
+      "rules_label": "normal",
+      "sample_id": "run-012-w01"
+    }
+  ],
+  "model_sha256": "f629e10053119f6b4cf780195c204956e973cdd28755dc4efc5506e4a861e040",
+  "model_version": "lr-baseline-1.0.0"
+}
