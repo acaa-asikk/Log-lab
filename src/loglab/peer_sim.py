@@ -414,6 +414,7 @@ def run_source_replay(
 ) -> dict[str, Any]:
     """Kirim skenario SC-01..SC-08 ke Monitor nyata melalui HTTPS dan kembalikan ringkasan hasil."""
     moment = now or datetime.now(timezone.utc)
+    base_minute = window_start(moment)
     stream_id, sequence = _load_or_init_stream(state_file)
     chosen = scenarios or list(SCENARIO_ORDER)
     specs = _scenario_specs(moment)
@@ -448,14 +449,15 @@ def run_source_replay(
                 sent += 1
             results.append({"scenario": name, "description": spec["description"], "sent": sent, "status": "ok"})
         elif name == "SC-07":
-            event, _, first, _ = post_event("demo-user-01", "login.success", iso_z(moment - timedelta(minutes=2, seconds=30)))
+            sc7_stamp = iso_z(base_minute - timedelta(minutes=2) + timedelta(seconds=15))
+            event, _, first, _ = post_event("demo-user-01", "login.success", sc7_stamp)
             code2, second, _ = _send_json(client, "/api/v1/events", event, token)
             if code2 != 200 or second.get("status") != "duplicate" or first.get("status") != "stored":
                 raise RuntimeError(f"SC-07 duplicate check gagal: first={first} second={second}")
             results.append({"scenario": "SC-07", "description": "Retry idempoten (stored -> duplicate)", "sent": 2, "status": "ok"})
         elif name == "SC-08":
-            # Kirim event dalam menit berjalan sehingga window masih OPEN saat dievaluasi
-            post_event("demo-user-01", "login.failure", iso_z(moment - timedelta(seconds=1)))
+            # Kirim event dalam menit berjalan sehingga window selalu OPEN saat dievaluasi
+            post_event("demo-user-01", "login.failure", iso_z(moment))
             results.append({"scenario": "SC-08", "description": "Window OPEN (belum layak dilabeli)", "sent": 1, "status": "ok"})
         else:
             raise ValueError(f"Skenario tidak dikenal: {name}")

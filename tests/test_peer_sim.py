@@ -128,9 +128,9 @@ class SourceScenarioReplayToRealMonitorTests(unittest.TestCase):
                 )
             self.assertEqual(len(summary["scenarios"]), 8)
 
-            # Jalankan 1 siklus analisis pada Monitor dan cek SC-01..SC-06 READY + SC-08 OPEN
+            # Jalankan 1 siklus analisis pada Monitor: SC-01..SC-07 (7 window tertutup) READY + SC-08 tetap OPEN
             cycle = run_cycle(mon_settings.db_path, now + timedelta(seconds=1), package=pkg)
-            self.assertEqual(cycle["sealed"], 6)
+            self.assertEqual(cycle["sealed"], 7)
             with connect(mon_settings.db_path) as db:
                 snaps = db.execute("SELECT quality, features_json FROM snapshots ORDER BY window_start").fetchall()
                 rules = db.execute(
@@ -140,8 +140,8 @@ class SourceScenarioReplayToRealMonitorTests(unittest.TestCase):
                     "SELECT state, label, score FROM analysis_results WHERE result_kind='ml' ORDER BY snapshot_id"
                 ).fetchall()
             self.assertTrue(all(s["quality"] == "READY" for s in snaps))
-            self.assertEqual(len(rules), 6)
-            self.assertEqual(len(ml_rows), 6)
+            self.assertEqual(len(rules), 7)
+            self.assertEqual(len(ml_rows), 7)
             self.assertTrue(all(r["state"] == "succeeded" for r in ml_rows))
             # SC-04 (12 failures) dan SC-05 (12 failures, 6 accounts) memicu rules & ML suspicious
             reasons = {r["reason"] for r in rules}
