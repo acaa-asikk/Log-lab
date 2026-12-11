@@ -2,7 +2,7 @@
 
 <a href="../../README.md"><kbd>Mulai dari README</kbd></a> <a href="modul-8-16.md"><kbd>Tugas Modul 8–16</kbd></a> <a href="../PENGEMBANGAN-TERDISTRIBUSI.md"><kbd>Uji Mandiri VM A</kbd></a> <a href="../STUDY-CASE.md"><kbd>Study Case</kbd></a> <a href="../architecture/BASELINE.md"><kbd>Aturan bersama</kbd></a> <a href="index.md"><kbd>Daftar tugas</kbd></a>
 
-> **Untuk pekerjaan Modul 8 s.d. Modul 16:** Erna cukup menyalakan **VM A (`LogLab-Source-Erna`)** via SSH dan menguji pengiriman HTTPS memakai `make peer-monitor` (tanpa menunggu VM Arhasya). Rincian file dan perintah per modul ada di [Tugas Modul 8–16](modul-8-16.md).
+> **Untuk pekerjaan Modul 8 s.d. Modul 16 (VM A Only + Definisi Selesai):** Erna cukup menyalakan **VM A (`LogLab-Source-Erna`)** di `/home/loglab/LogLab` via SSH dan menguji pengiriman HTTPS memakai `make peer-monitor` (tanpa menunggu VM Arhasya). Ikuti langkah detail tanpa asumsi dan checklist **Definisi Selesai (DoD) Erna** per modul di [Panduan Modul 8–16](modul-8-16.md#definisi-selesai-global-berlaku-di-semua-modul).
 
 Erna bertanggung jawab atas aplikasi yang dipakai penguji untuk mencoba login. Selain menampilkan berhasil atau gagal, aplikasi harus menghasilkan catatan kejadian dan mengirimkannya dengan aman ke Monitor. Karena itu pekerjaan Erna mencakup kode login, penyimpanan event lokal, pengiriman, tes, dan pemasangan service di Debian.
 
@@ -283,7 +283,7 @@ Sebelum meminta review akhir, pastikan file pada target repo tersedia, pemeriksa
 
 <a href="../../README.md"><kbd>Mulai dari README</kbd></a> <a href="modul-8-16.md"><kbd>Tugas Modul 8–16</kbd></a> <a href="../PENGEMBANGAN-TERDISTRIBUSI.md"><kbd>Uji Mandiri VM A</kbd></a> <a href="../STUDY-CASE.md"><kbd>Study Case</kbd></a> <a href="../architecture/BASELINE.md"><kbd>Aturan bersama</kbd></a> <a href="index.md"><kbd>Daftar tugas</kbd></a>
 
-> **Untuk pekerjaan Modul 8 s.d. Modul 16:** Erna cukup menyalakan **VM A (`LogLab-Source-Erna`)** via SSH dan menguji pengiriman HTTPS memakai `make peer-monitor` (tanpa menunggu VM Arhasya). Rincian file dan perintah per modul ada di [Tugas Modul 8–16](modul-8-16.md).
+> **Untuk pekerjaan Modul 8 s.d. Modul 16 (VM A Only + Definisi Selesai):** Erna cukup menyalakan **VM A (`LogLab-Source-Erna`)** di `/home/loglab/LogLab` via SSH dan menguji pengiriman HTTPS memakai `make peer-monitor` (tanpa menunggu VM Arhasya). Ikuti langkah detail tanpa asumsi dan checklist **Definisi Selesai (DoD) Erna** per modul di [Panduan Modul 8–16](modul-8-16.md#definisi-selesai-global-berlaku-di-semua-modul).
 
 
 [Lihat cara menguji dua VM bersama](bersama.md#menyatukan-pekerjaan).

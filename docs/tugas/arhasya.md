@@ -2,7 +2,7 @@
 
 <a href="../../README.md"><kbd>Mulai dari README</kbd></a> <a href="modul-8-16.md"><kbd>Tugas Modul 8–16</kbd></a> <a href="../PENGEMBANGAN-TERDISTRIBUSI.md"><kbd>Uji Mandiri VM B + Nginx</kbd></a> <a href="../STUDY-CASE.md"><kbd>Study Case</kbd></a> <a href="../architecture/BASELINE.md"><kbd>Aturan bersama</kbd></a> <a href="index.md"><kbd>Daftar tugas</kbd></a>
 
-> **Untuk pekerjaan Modul 8 s.d. Modul 16:** Paket model baseline (`models/baseline-v1/model.json` + `.sha256`) dan fixture `tests/fixtures/model-predictions.json` kini sudah tersedia. Arhasya cukup menyalakan **VM B (`LogLab-Monitor-Arhasya`)** via SSH dan mengirim skenario `SC-01`..`SC-08` memakai `make peer-source` (tanpa menunggu VM Erna). Rincian file dan perintah per modul ada di [Tugas Modul 8–16](modul-8-16.md).
+> **Untuk pekerjaan Modul 8 s.d. Modul 16 (VM B Only + Definisi Selesai):** Paket model baseline (`models/baseline-v1/model.json` + `.sha256`) dan fixture `tests/fixtures/model-predictions.json` sudah tersedia. Arhasya cukup menyalakan **VM B (`LogLab-Monitor-Arhasya`)** di `/home/loglab/LogLab` via SSH dan mengirim skenario `SC-01`..`SC-08` memakai `make peer-source` (tanpa menunggu VM Erna). Ikuti langkah detail tanpa asumsi dan checklist **Definisi Selesai (DoD) Arhasya** per modul di [Panduan Modul 8–16](modul-8-16.md#definisi-selesai-global-berlaku-di-semua-modul).
 
 Arhasya bertanggung jawab atas penerima log serta halaman tempat operator memeriksa hasilnya. Kodenya harus menerima event sesuai kontrak, menyimpan data sebelum menjawab Source, mengelompokkan aktivitas, menghitung hasil, dan menampilkannya dengan konteks yang benar.
 
@@ -332,7 +332,7 @@ Sebelum meminta review akhir, pastikan file pada target repo tersedia, pemeriksa
 
 <a href="../../README.md"><kbd>Mulai dari README</kbd></a> <a href="modul-8-16.md"><kbd>Tugas Modul 8–16</kbd></a> <a href="../PENGEMBANGAN-TERDISTRIBUSI.md"><kbd>Uji Mandiri VM B + Nginx</kbd></a> <a href="../STUDY-CASE.md"><kbd>Study Case</kbd></a> <a href="../architecture/BASELINE.md"><kbd>Aturan bersama</kbd></a> <a href="index.md"><kbd>Daftar tugas</kbd></a>
 
-> **Untuk pekerjaan Modul 8 s.d. Modul 16:** Paket model baseline (`models/baseline-v1/model.json` + `.sha256`) dan fixture `tests/fixtures/model-predictions.json` kini sudah tersedia. Arhasya cukup menyalakan **VM B (`LogLab-Monitor-Arhasya`)** via SSH dan mengirim skenario `SC-01`..`SC-08` memakai `make peer-source` (tanpa menunggu VM Erna). Rincian file dan perintah per modul ada di [Tugas Modul 8–16](modul-8-16.md).
+> **Untuk pekerjaan Modul 8 s.d. Modul 16 (VM B Only + Definisi Selesai):** Paket model baseline (`models/baseline-v1/model.json` + `.sha256`) dan fixture `tests/fixtures/model-predictions.json` sudah tersedia. Arhasya cukup menyalakan **VM B (`LogLab-Monitor-Arhasya`)** di `/home/loglab/LogLab` via SSH dan mengirim skenario `SC-01`..`SC-08` memakai `make peer-source` (tanpa menunggu VM Erna). Ikuti langkah detail tanpa asumsi dan checklist **Definisi Selesai (DoD) Arhasya** per modul di [Panduan Modul 8–16](modul-8-16.md#definisi-selesai-global-berlaku-di-semua-modul).
 
 
 [Lihat cara menguji dua VM bersama](bersama.md#menyatukan-pekerjaan).
