@@ -48,9 +48,9 @@ Bukti (di luar Git): `m09-01-dashboard.png`, `m09-02-sc04.png`, `m09-03-sc06.png
 
 Setup dijalankan ulang: berkas `ca.crt`, `monitor.env`, `tls.crt`, `tls.key`, dan `model.json` dilaporkan "Sudah ada, tidak ditimpa", validasi kontrak 1.1.0 lolos, layanan tetap `active`. Setelah `sudo reboot`, pada 16:09:44 WIB (`uptime`: up 0 minutes) layanan dan timer `active` dan `/health` menjawab `ready` (kontrak 1.1.0), yaitu pulih dalam 60 detik.
 
-### 5. Rollback ke `baseline-v1`
+### 5. Rollback (sementara ke `d89e042`; tag `baseline-v1` belum ada)
 
-BELUM DIKERJAKAN. Tag `baseline-v1` belum ada di repo (`git tag -l baseline-v1` kosong per 2026-12-12). Menunggu tag dari Juan. Langkah yang akan dilakukan: `git switch --detach baseline-v1`, restart layanan, cek `/health`, kembali ke `feat/m09-arhasya-monitor-deploy`, restart, cek `/health`.
+Tag `baseline-v1` belum dibuat (menurut Juan, menunggu PR M08 Erna masuk). Atas arahan Juan, uji rollback sementara memakai `git switch --detach d89e042` (kode identik dengan baseline M08 di `dev`). Hasil 2026-12-13: (1) pindah ke `d89e042`, `systemctl restart loglab-monitor`, status `active`, `/health` `ready` kontrak 1.1.0 (10:52:01 WIB); (2) kembali ke `feat/m09-arhasya-monitor-deploy` (`26c4060`), restart, status `active`, `/health` `ready` kontrak 1.1.0 (10:52:20 WIB). Karena target kodenya identik, uji ini membuktikan mekanisme rollback (pindah kode, restart, health, kembali). Akan diulang ke tag `baseline-v1` setelah tag dibuat. Log: `m09-arhasya-deploy.log`.
 
 ### 6. Deviasi dan temuan
 
