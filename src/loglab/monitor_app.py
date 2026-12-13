@@ -139,7 +139,17 @@ def create_app(settings: Settings, *, model: Any = None, model_error: str | None
                 while True:
                     try:
                         now = datetime.fromtimestamp(clock(), timezone.utc)
-                        await run_in_threadpool(run_cycle, db_path, now, model, model_error)
+                        t0 = time.monotonic()
+                        res = await run_in_threadpool(run_cycle, db_path, now, model, model_error)
+                        duration_ms = round((time.monotonic() - t0) * 1000, 2)
+                        if res["sealed"] + res["rules"] + res["ml"] > 0:
+                            log.info(
+                                "analysis_cycle duration_ms=%.2f sealed=%d rules=%d ml=%d",
+                                duration_ms,
+                                res["sealed"],
+                                res["rules"],
+                                res["ml"],
+                            )
                     except Exception as exc:  # kegagalan analisis tidak boleh menjatuhkan penerimaan event
                         log.warning("siklus analisis gagal: %s", type(exc).__name__)
                     await asyncio.sleep(ANALYSIS_INTERVAL_SECONDS)
