@@ -230,5 +230,20 @@ class AnalysisCycleLogTests(unittest.IsolatedAsyncioTestCase):
         self.assertGreaterEqual(run.call_count, 1)
 
 
+    async def test_analysis_failure_is_logged_and_loop_survives(self):
+        import asyncio
+        with tempfile.TemporaryDirectory() as tmp:
+            settings = Settings.for_test("monitor", Path(tmp))
+            app = create_app(settings, start_analysis=True)
+            with mock.patch("loglab.monitor_app.run_cycle", side_effect=RuntimeError("boom")) as run, \
+                    mock.patch("loglab.monitor_app.ANALYSIS_INTERVAL_SECONDS", 0.01), \
+                    self.assertLogs("loglab.monitor", level="WARNING") as cm:
+                async with app.router.lifespan_context(app):
+                    await asyncio.sleep(0.2)
+        self.assertGreaterEqual(run.call_count, 2)
+        self.assertTrue(any("siklus analisis gagal: RuntimeError" in m for m in cm.output))
+        self.assertNotIn("boom", "".join(cm.output))
+
+
 if __name__ == "__main__":
     unittest.main()
