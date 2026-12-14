@@ -50,7 +50,7 @@ Setup dijalankan ulang: berkas `ca.crt`, `monitor.env`, `tls.crt`, `tls.key`, da
 
 ### 5. Rollback (sementara ke `d89e042`; tag `baseline-v1` belum ada)
 
-Tag `baseline-v1` belum dibuat (menurut Juan, menunggu PR M08 Erna masuk). Atas arahan Juan, uji rollback sementara memakai `git switch --detach d89e042` (kode identik dengan baseline M08 di `dev`). Hasil 2026-12-13: (1) pindah ke `d89e042`, `systemctl restart loglab-monitor`, status `active`, `/health` `ready` kontrak 1.1.0 (10:52:01 WIB); (2) kembali ke `feat/m09-arhasya-monitor-deploy` (`26c4060`), restart, status `active`, `/health` `ready` kontrak 1.1.0 (10:52:20 WIB). Karena target kodenya identik, uji ini membuktikan mekanisme rollback (pindah kode, restart, health, kembali). Akan diulang ke tag `baseline-v1` setelah tag dibuat. Log: `m09-arhasya-deploy.log`.
+Tag `baseline-v1` belum dibuat (menurut Juan, menunggu PR M08 Erna masuk). Atas arahan Juan, uji rollback sementara memakai `git switch --detach d89e042` (kode identik dengan baseline M08 di `dev`). Hasil 2026-12-13: (1) pindah ke `d89e042`, `systemctl restart loglab-monitor`, status `active`, `/health` `ready` kontrak 1.1.0 (10:52:01 WIB); (2) kembali ke `feat/m09-arhasya-monitor-deploy`, restart, status `active`, `/health` `ready` kontrak 1.1.0 (10:52:20 WIB). Karena target kodenya identik, uji ini membuktikan mekanisme rollback (pindah kode, restart, health, kembali). Akan diulang ke tag `baseline-v1` setelah tag dibuat. Log: `m09-arhasya-deploy.log`.
 
 ### 6. Deviasi dan temuan
 
@@ -58,3 +58,34 @@ Tag `baseline-v1` belum dibuat (menurut Juan, menunggu PR M08 Erna masuk). Atas 
 - Klien Windows memakai `curl.exe --ssl-no-revoke` karena pemeriksaan revokasi schannel gagal untuk CA lab.
 - NTP sempat `synchronized: no` (offset +17 ms), dipulihkan dengan `timedatectl set-ntp true` dan restart `systemd-timesyncd`.
 - Temuan untuk M12: listener `apache2` (port 80), `cupsd` (127.0.0.1/::1:631), dan `avahi-daemon` (UDP) aktif, dan akan dimatikan saat hardening.
+
+### Deviasi Lingkungan (Smart App Control)
+
+**Penyebab.** Host Windows laptop Arhasya memakai Smart App Control (`VerifiedAndReputablePolicyState` bernilai 1, aktif). `nginx.exe` dari paket resmi tidak bertanda tangan digital sehingga diblokir. Smart App Control tidak dinonaktifkan.
+
+**Pengganti.** `netsh interface portproxy v4tov4` sebagai L4 TCP forwarder di host (fungsi sama dengan Nginx `stream`). TLS, verifikasi CA, token Bearer, dan header keamanan tetap end-to-end di Uvicorn VM B; forwarder tidak mengakhiri TLS. Diterima Juan pada 2026-12-14 sebagai deviasi lingkungan untuk mode `dev-remote`; `staging` dan `production` tetap `vmware-host-only`.
+
+**Perintah yang dipasang (Windows PowerShell sebagai Administrator).**
+
+    netsh interface portproxy add v4tov4 listenaddress=172.16.202.1 listenport=8443 connectaddress=172.16.202.22 connectport=8443
+    netsh advfirewall firewall add rule name="LogLab 8443 VMnet1" dir=in action=allow protocol=TCP localip=172.16.202.1 localport=8443 remoteip=172.16.202.0/24
+
+**Keadaan terpasang (hasil `show`, 2026-12-14).**
+
+    netsh interface portproxy show v4tov4
+      172.16.202.1    8443    172.16.202.22    8443
+
+    netsh advfirewall firewall show rule name="LogLab 8443 VMnet1"
+      Enabled: Yes   Direction: In   Action: Allow   Protocol: TCP   LocalPort: 8443
+      LocalIP: 172.16.202.1/32   RemoteIP: 172.16.202.0/24   Profiles: Domain,Private,Public
+
+Aturan firewall dibatasi ke subnet host-only `172.16.202.0/24` dan alamat host `172.16.202.1`; tidak dibuka bebas.
+
+**Rollback (menghapus deviasi).**
+
+    netsh interface portproxy delete v4tov4 listenaddress=172.16.202.1 listenport=8443
+    netsh advfirewall firewall delete rule name="LogLab 8443 VMnet1"
+
+**Bukti Nginx pengganti.** Nginx dari Debian (1.26.3-3+deb13u12, modul `stream`, `stream_ssl_module`, `stream_ssl_preread_module`) dipakai hanya untuk bukti `nginx -V` dan uji sintaks, lalu dihapus (`m09-arhasya-nginx-syntax.log`).
+
+**Catatan M12 (K-M8).** Forwarder host memakai L4 `netsh portproxy`. Jaminan HTTP (CSP, `Cache-Control: no-store`, `X-Content-Type-Options: nosniff`) dan batas payload tetap diberikan Uvicorn VM B (K-M7).
