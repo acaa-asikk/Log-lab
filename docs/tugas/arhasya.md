@@ -327,6 +327,11 @@ Bagian ini belum berisi hasil run. Setelah mengerjakan task, isi tabel dengan ha
 | R-06 backup dan restore drill di VM | ef3ee18 | systemctl start loglab-monitor-backup.service; restore_drill.py | HASIL: LULUS | belum dijalankan di VM | Belum diuji |
 | Source Erna ke Monitor | - | uji dua VM | event dari Source tiba dan tersimpan | belum dicoba; menunggu token dan VM Source | Belum diuji |
 | Paket model integrator | - | pasang model.json dan model.json.sha256 | dashboard menampilkan versi dan hash model | belum ada paket dari integrator | Belum diuji |
+| M08 clean-clone dev dan first-check | d89e042 | clone dev ke /tmp, make dev-setup, make first-check ROLE=monitor | setup dan first-check lulus | dev-setup lulus (227 tes dasar OK), PASS fondasi monitor | Lulus |
+| M08 make check-contract | d89e042 | make check-contract | PASS: contract 1.1.0 | PASS: contract 1.1.0, role templates and documentation tables agree. | Lulus |
+| M08 checksum paket model | d89e042 | sha256sum -c model.json.sha256 di models/baseline-v1 | model.json: OK | model.json: OK | Lulus |
+| M08 test_ml_pipeline.py | d89e042 | unittest discover -p test_ml_pipeline.py | semua tes OK | Ran 5 tests, OK | Lulus |
+| M08 make test (clean-clone) | d89e042 | make test | semua tes lulus | Ran 227 tests, OK, skipped=1 (nft tidak tersedia), 0 gagal, 0 error | Lulus |
 
 Sebelum meminta review akhir, pastikan file pada target repo tersedia, pemeriksaan peran lulus atau keterbatasannya tertulis, dan perubahan bersama telah direview. Daftar PR menunjukkan bagian yang ditulis sendiri dan bagian yang menggunakan ulang sumber lama.
 
