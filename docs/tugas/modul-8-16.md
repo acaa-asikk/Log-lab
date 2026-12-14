@@ -82,6 +82,10 @@ Agar tidak terjadi error path, port bentrok, atau izin ditolak di tengah praktik
 2. **`PrivateTmp=true` di systemd:** Unit `loglab-source.service` dan `loglab-monitor.service` memiliki `PrivateTmp=true` dan `ProtectHome=read-only`. **Jangan pernah** mengisi `LOGLAB_CA_BUNDLE`, `LOGLAB_TLS_CERT`, `LOGLAB_TLS_KEY`, `LOGLAB_DB_PATH`, atau `LOGLAB_MODEL_PATH` ke `/tmp/...`. Untuk CA simulator `peer_sim`, salin ke `/etc/loglab/peer-ca.crt` dengan izin `0644`.
 3. **Izin file env & akun:** `/etc/loglab/source.env`, `/etc/loglab/monitor.env`, dan `/etc/loglab/test-accounts.json` berizin `0600` milik `root:root`. Gunakan `sudo` saat memanggil script yang membaca file-file tersebut, atau gunakan `--env-file` dari bundle uji sementara di `$HOME` (yang tetap harus berada **di luar** `~/LogLab`).
 4. **Integritas `Makefile`:** Di Modul 11, Erna hanya boleh menambah blok `pipeline-source:` + `.PHONY`; Arhasya hanya boleh menambah blok `pipeline-monitor:` + `.PHONY`. Jangan mengubah target milik anggota lain.
+5. **Aturan Workbook `.xlsx` Bersama (`M10`, `M12`, `M14` — Anti-Conflict Biner):** Kerangka resmi ketiga berkas biner ([LogLab_M10_Monitoring-Evidence.xlsx](../artefak/LogLab_M10_Monitoring-Evidence.xlsx), [LogLab_M12_Hardening-Checklist.xlsx](../artefak/LogLab_M12_Hardening-Checklist.xlsx), [LogLab_M14_Reliability-Evidence.xlsx](../artefak/LogLab_M14_Reliability-Evidence.xlsx)) sudah disediakan Integrator di `dev`. Karena `.xlsx` tidak bisa di-merge Git secara otomatis, **dilarang mengedit berkas `.xlsx` yang sama dari dua PR paralel**:
+   - **Urutan baku M10, M12, dan M14:** **Arhasya** mengisi baris bagian Monitor terlebih dahulu -> PR ke `dev` -> di-merge.
+   - Setelah PR Arhasya masuk `dev`, **Erna** menjalankan `git fetch origin && git switch dev && git pull --ff-only` (atau `git rebase origin/dev` di branch-nya), lalu **menambahkan baris Source** ke berkas `.xlsx` tersebut *(tanpa menimpa baris Arhasya)* sebelum membuka PR ke `dev`.
+   - *(Jika suatu modul Erna selesai duluan, cukup dibalik atas izin Integrator di grup: yang belakangan wajib rebase ke `dev` setelah PR pertama di-merge.)*
 
 ---
 
@@ -372,7 +376,8 @@ Erna dinyatakan **SELESAI** di Modul 9 **hanya jika semua poin di bawah bernilai
 ### B. Tugas Detail Arhasya (VM B — `LogLab-Monitor-Arhasya` + Nginx + Model ML)
 - **Branch Git:** `feat/m09-arhasya-monitor-deploy` (dari `dev` di `~/LogLab`)
 - **Prasyarat Masuk:** M08 Arhasya selesai; VM B menyala; `<IP_VM_B>` (IP VM B yang dijangkau Host Laptop B) dan `<IP_HOST_B>` (IP LAN/VPN Host Laptop B) sudah dicatat.
-- **Keputusan Mode Nginx (Tanpa Asumsi):** Arhasya **wajib memakai mode `stream` TLS Passthrough** ([loglab-monitor-stream.conf.template](../../deployment/nginx/loglab-monitor-stream.conf.template)) di Host Laptop B. Mode `http` reverse proxy ([loglab-monitor-https.conf.template](../../deployment/nginx/loglab-monitor-https.conf.template)) hanya dipakai sebagai fallback apabila Nginx di Host Laptop B tidak mengkompilasi modul `stream` (`nginx -V 2>&1 | grep -q with-stream` gagal).
+- **Keputusan Mode Forwarder / Nginx (Tanpa Asumsi):** Arhasya **wajib memakai mode `stream` TLS Passthrough** ([loglab-monitor-stream.conf.template](../../deployment/nginx/loglab-monitor-stream.conf.template)) di Host Laptop B. Mode `http` reverse proxy ([loglab-monitor-https.conf.template](../../deployment/nginx/loglab-monitor-https.conf.template)) dipakai hanya jika Nginx host tidak memiliki modul `stream`.
+  - **Deviasi Lingkungan Host Windows yang Diterima (`Smart App Control`):** Jika host Windows 11 memblokir biner `nginx.exe` karena *Smart App Control* (dan tidak memakai WSL2), Arhasya **diperbolehkan** mengganti Nginx `stream` dengan `netsh interface portproxy add v4tov4 listenaddress=0.0.0.0 listenport=8443 connectaddress=<IP_VM_B> connectport=8443` + aturan *Windows Defender Firewall* TCP `8443` yang dibatasi ke subnet/IP mitra uji. Deviasi ini tetap mempertahankan TLS *end-to-end*, verifikasi CA, token, dan header keamanan di Uvicorn VM B, **asal dicatat lengkap** di bagian *Deviasi Lingkungan* `LogLab_M09_Deployment-Notes.md` beserta perintah rollback (`netsh interface portproxy delete v4tov4 ...`).
 
 #### Langkah-Langkah Spesifik Arhasya (M09)
 1. **`[SSH VM B]` Siapkan branch dan buat bundle `dev-remote`:**
@@ -436,10 +441,10 @@ Erna dinyatakan **SELESAI** di Modul 9 **hanya jika semua poin di bawah bernilai
    sudo reboot
    ```
    Tunggu 60 detik, SSH kembali ke VM B, pastikan `systemctl is-active loglab-monitor` = `active` dan `/health` = `ready`.
-   Lalu uji rollback Monitor + Model:
+   Lalu uji rollback Monitor + Model *(gunakan `baseline-v1` bila sudah tersedia, atau `d89e042` jika `baseline-v1` masih menunggu PR M08 anggota lain; jangan gunakan `baseline-m07` karena belum mendukung `dev-remote`)*:
    ```bash
    cd ~/LogLab
-   git switch --detach baseline-v1
+   git switch --detach d89e042   # atau baseline-v1 jika tag sudah dibuat
    sudo systemctl restart loglab-monitor.service
    curl -fsS --cacert /etc/loglab/ca.crt https://127.0.0.1:8443/health
    git switch feat/m09-arhasya-monitor-deploy
@@ -831,7 +836,7 @@ Erna dinyatakan **SELESAI** di Modul 12 **hanya jika semua poin di bawah bernila
      - `Content-Security-Policy`
      - `Cache-Control: no-store`
      - `X-Content-Type-Options: nosniff`
-   - **K-M8 (Kebersihan Repo + Guard Nginx):** `git ls-files | grep -E '\.(sqlite3|key|pem)$'` kosong; jika file config Nginx `http` (`loglab-monitor-https`) aktif di host, pastikan memuat `server_tokens off`, `client_max_body_size 16k`, dan `proxy_ssl_verify on`.
+   - **K-M8 (Kebersihan Repo + Guard Forwarder/Nginx):** `git ls-files | grep -E '\.(sqlite3|key|pem)$'` kosong; jika file config Nginx `http` (`loglab-monitor-https`) aktif di host, pastikan memuat `server_tokens off`, `client_max_body_size 16k`, dan `proxy_ssl_verify on`. Jika memakai L4 `netsh portproxy` (deviasi *Smart App Control*), catat sebagai L4-only dan buktikan Windows Firewall + `K-M7` di Uvicorn VM B tetap melindungi header dan ukuran payload.
 2. **`[SSH VM B]` Tambah tes statis di `tests/test_deployment.py`:** `test_audit_monitor_security_script_valid_bash_and_checks_all_controls` (dan pastikan `tests/test_console.py` sudah menguji `CSP`, `Cache-Control`, `X-Content-Type-Options`).
 3. **`[SSH VM B]` Eksekusi Audit Before -> Hardening -> After:**
    - **Before:** `sudo bash scripts/audit_monitor_security.sh | tee ~/loglab-evidence/m12-arhasya-before.log ; echo "EXIT=$?"` (K-M6 `[FAIL]` saat firewall dilewati).
