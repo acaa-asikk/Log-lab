@@ -277,7 +277,7 @@ Bagian ini belum berisi hasil run. Setelah mengerjakan task, isi tabel dengan ha
 
 | Langkah atau case | Commit yang diuji | Perintah atau tindakan | Hasil yang diharapkan | Hasil nyata dan bukti aman | Status |
 | --- | --- | --- | --- | --- | --- |
-| Belum diisi | Belum | Belum | Ikuti case pada langkah terkait | Belum ada hasil | Belum diuji |
+| M08 — Engineering Baseline Review (VM A Source) | `4ebc7d7` (`4ebc7d7906c1455477a58f0a51ca5a98235e4c10`) | Clean-clone `dev` ke `/tmp/LogLab-m08-check`, `make dev-setup`, `make check-contract`, `make first-check ROLE=source`, `make test` | `PASS: contract 1.1.0`, `PASS fondasi source`, `Ran 227 tests ... OK (failures=0, errors=0)` | Lulus di Debian 13 / Python 3.13.5: `PASS: contract 1.1.0`, `PASS fondasi source`, `Ran 227 tests in 11.642s — OK (skipped=1)`; raw log disimpan di `~/loglab-evidence/m08-erna.log` (di luar Git) dan artefak M08 diperbarui | Lulus |
 
 Sebelum meminta review akhir, pastikan file pada target repo tersedia, pemeriksaan peran lulus atau keterbatasannya tertulis, dan perubahan bersama telah direview. Daftar PR menunjukkan bagian yang ditulis sendiri dan bagian yang menggunakan ulang sumber lama.
 
