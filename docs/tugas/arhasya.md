@@ -332,6 +332,15 @@ Bagian ini belum berisi hasil run. Setelah mengerjakan task, isi tabel dengan ha
 | M08 checksum paket model | d89e042 | sha256sum -c model.json.sha256 di models/baseline-v1 | model.json: OK | model.json: OK | Lulus |
 | M08 test_ml_pipeline.py | d89e042 | unittest discover -p test_ml_pipeline.py | semua tes OK | Ran 5 tests, OK | Lulus |
 | M08 make test (clean-clone) | d89e042 | make test | semua tes lulus | Ran 227 tests, OK, skipped=1 (nft tidak tersedia), 0 gagal, 0 error | Lulus |
+| M09 setup-monitor dan health | d89e042 | sudo make setup-monitor LOGLAB_BUNDLE=$HOME/loglab-bundle-arhasya LOGLAB_SKIP_FIREWALL=1 | env sesuai kontrak, model terpasang, service aktif, health ready | PASS: monitor env matches contract 1.1.0 (profile=dev-remote); model.json: OK; loglab-monitor dan backup timer active; /health ready kontrak 1.1.0 | Lulus |
+| M09 akses dari luar VM | d89e042 | curl.exe --ssl-no-revoke --cacert loglab-ca.crt https://172.16.202.1:8443/health dari Windows | health ready lewat IP host | ready, kontrak 1.1.0 lewat portproxy 172.16.202.1:8443 ke 172.16.202.22:8443 (deviasi: nginx.exe host diblokir Smart App Control) | Lulus dengan deviasi |
+| M09 replay SC-01 sampai SC-08 | d89e042 | python -m loglab.peer_sim source --scenario all | delapan skenario ok | EXIT=0, committed_sequence 48, offset 4 ms; SC-04 Rules dan ML suspicious; SC-06 Rules normal vs ML suspicious; SC-08 ineligible tanpa label normal | Lulus |
+| M09 dashboard operator | d89e042 | buka https://172.16.202.1:8443 di browser host | tanpa peringatan sertifikat, model dimuat | tanpa peringatan; model lr-baseline-1.0.0 hash f629e100; ACK 48/48 | Lulus |
+| M09 setup ulang idempotent | d89e042 | make setup-monitor dijalankan kedua kali | berkas tidak ditimpa, validasi lolos | ca.crt, monitor.env, tls.crt, tls.key, model.json: sudah ada, tidak ditimpa; PASS kontrak 1.1.0; SIAP | Lulus |
+| M09 reboot VM | d89e042 | sudo reboot, cek setelah boot | service dan health pulih dalam 60 detik | up 0 minutes; loglab-monitor dan backup timer active; /health ready kontrak 1.1.0 | Lulus |
+| M09 rollback sementara | d89e042 | git switch --detach d89e042, restart, health, kembali ke cabang, restart, health | health ready di kedua titik | active dan ready 1.1.0 di d89e042 dan di cabang feat/m09-arhasya-monitor-deploy; tag baseline-v1 belum ada, uji diulang setelah tag dibuat | Lulus (sementara) |
+| M09 make check-contract | 426452e | make check-contract | PASS: contract 1.1.0 | PASS: contract 1.1.0, role templates and documentation tables agree. | Lulus |
+| M09 make test | 426452e | make test | semua tes lulus | Ran 233 tests, OK, skipped=1 (nft tidak tersedia); 233 = 227 tes repo + 6 tes lokal tests/test_demo_send.py yang tidak di-commit; 0 gagal | Lulus |
 
 Sebelum meminta review akhir, pastikan file pada target repo tersedia, pemeriksaan peran lulus atau keterbatasannya tertulis, dan perubahan bersama telah direview. Daftar PR menunjukkan bagian yang ditulis sendiri dan bagian yang menggunakan ulang sumber lama.
 
