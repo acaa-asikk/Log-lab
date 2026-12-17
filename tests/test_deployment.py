@@ -202,5 +202,21 @@ class RestoreDrillTests(unittest.TestCase):
         self.assertIn("HASIL: GAGAL", "\n".join(lines))
 
 
+class AuditMonitorSecurityScriptTests(unittest.TestCase):
+    def test_audit_monitor_security_script_valid_bash_and_checks_all_controls(self):
+        script = ROOT / "scripts" / "audit_monitor_security.sh"
+        self.assertTrue(script.exists())
+        self.assertTrue(script.stat().st_mode & 0o111, "skrip harus executable")
+        text = script.read_text(encoding="utf-8")
+        self.assertEqual(text.splitlines()[0], "#!/usr/bin/env bash")
+        for control in ("K-M1", "K-M2", "K-M3", "K-M4", "K-M5", "K-M6", "K-M7", "K-M8"):
+            self.assertIn(control, text)
+        for needle in ("ss -H -lntu", "loglab-svc", "/etc/loglab/ca.key", "runuser -u loglab-svc",
+                       "policy drop", "content-security-policy", "no-store", "nosniff",
+                       "server_tokens off", "client_max_body_size 16k", "proxy_ssl_verify on"):
+            self.assertIn(needle, text)
+        subprocess.run(["bash", "-n", str(script)], check=True)
+
+
 if __name__ == "__main__":
     unittest.main()

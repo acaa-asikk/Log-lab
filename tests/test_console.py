@@ -117,6 +117,7 @@ class AccessTests(ConsoleCase):
         self.assertIn("Dashboard", page.text)
         self.assertEqual(page.headers["cache-control"], "no-store")
         self.assertIn("default-src 'none'", page.headers["content-security-policy"])
+        self.assertEqual(page.headers["x-content-type-options"], "nosniff")
 
     async def test_session_id_rotates_and_old_session_is_revoked(self):
         await self.login()
