@@ -1,6 +1,8 @@
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+import contextlib
 import hashlib
+import io
 import json
 import tempfile
 import unittest
@@ -9,7 +11,7 @@ from loglab.analysis import iso_z, seal_due_snapshots
 from loglab.db import connect, initialize_monitor
 from loglab.events import build_event
 from loglab.features import FEATURE_NAMES
-from loglab.model import ModelError, infer_pending, load_model, predict, retry_failed
+from loglab.model import ModelError, infer_pending, load_model, main as model_main, predict, retry_failed
 
 T0 = datetime(2026, 1, 1, 0, 0, 0, tzinfo=timezone.utc)
 NOW = datetime(2026, 1, 1, 0, 1, 20, tzinfo=timezone.utc)
@@ -210,6 +212,29 @@ class InferenceTests(PackageCase):
         self.assertEqual(infer_pending(self.db_path, None, "model_missing", NOW), 0)  # tidak mencoba ulang sendiri
         self.assertEqual(retry_failed(self.db_path, "unavailable"), 1)
         self.assertEqual(self.ml()[0]["state"], "pending")
+
+    def test_cli_retry_failed_recovers_after_model_restored(self):
+        self.make_snapshot()
+        good = self.write(payload())
+        original = self.model.read_bytes()
+        self.model.write_bytes(original.replace(b'"threshold": 0.5', b'"threshold": 0.6'))
+        self.assertNotEqual(self.model.read_bytes(), original)
+        code = self.code()
+        self.assertEqual(code, "hash_mismatch")
+        infer_pending(self.db_path, None, code, NOW)
+        rows = self.ml()
+        self.assertEqual(len(rows), 1)
+        self.assertEqual((rows[0]["state"], rows[0]["label"]), ("failed", None))
+        self.assertEqual(rows[0]["reason"], "model_unavailable:hash_mismatch")
+        self.model.write_bytes(original)
+        argv = ["retry-failed", "--db", str(self.db_path), "--model", str(self.model)]
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(model_main(argv), 0)
+        self.assertIn("retry_failed_ok", out.getvalue())
+        healthy = [r for r in self.ml() if r["model_hash"] == good]
+        self.assertEqual(len(healthy), 1)
+        self.assertEqual(healthy[0]["state"], "succeeded")
+        self.assertIsNotNone(healthy[0]["label"])
 
     def test_new_package_gets_its_own_result_and_old_one_stays(self):
         self.make_snapshot()

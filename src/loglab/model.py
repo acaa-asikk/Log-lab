@@ -6,13 +6,14 @@ dengan paket dari integrator (F-05) sebelum dipakai sungguhan.
 """
 from __future__ import annotations
 
+import argparse
 import hashlib
 import hmac
 import json
 import math
 import re
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Mapping
 
@@ -184,3 +185,22 @@ def retry_failed(db_path: Path | str, model_hash: str) -> int:
             "UPDATE analysis_results SET state='pending', reason='retry_requested', label=NULL, score=NULL"
             " WHERE result_kind=? AND model_hash=? AND state='failed'", (RESULT_KIND, model_hash))
         return cursor.rowcount
+
+
+def main(argv: list[str] | None = None) -> int:
+    """CLI pemulihan Monitor: `python -m loglab.model retry-failed --db ... --model ...`."""
+    parser = argparse.ArgumentParser(prog="loglab.model", description="Pemulihan hasil ML Monitor.")
+    sub = parser.add_subparsers(dest="command", required=True)
+    retry = sub.add_parser("retry-failed", help="Ulangi hasil ML failed setelah model dipulihkan.")
+    retry.add_argument("--db", type=Path, required=True)
+    retry.add_argument("--model", type=Path, required=True)
+    args = parser.parse_args(argv)
+    pkg = load_model(args.model)
+    reset_count = retry_failed(args.db, pkg.model_hash)
+    inferred = infer_pending(args.db, pkg, None, datetime.now(timezone.utc))
+    print(f"retry_failed_ok reset={reset_count} inferred={inferred}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
