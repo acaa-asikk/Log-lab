@@ -172,5 +172,78 @@ class EntrypointTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(response.json()["status"], "stored")  # ingest tetap jalan tanpa model
 
 
+class MonitorLoggingTests(unittest.TestCase):
+    """M10: log INFO milik loglab harus sampai ke handler (journald) setelah configure_logging."""
+
+    def test_configure_logging_enables_info_handler_once(self):
+        import io
+        import loglab.monitor_main as main
+        logger = logging.getLogger("loglab")
+        old_level, old_handlers = logger.level, list(logger.handlers)
+
+        def restore():
+            logger.setLevel(old_level)
+            logger.handlers[:] = old_handlers
+        self.addCleanup(restore)
+
+        main.configure_logging()
+        main.configure_logging()  # idempoten: tidak menumpuk handler
+        ours = [h for h in logger.handlers if getattr(h, "_loglab_monitor", False)]
+        self.assertEqual(len(ours), 1)
+        self.assertEqual(logger.getEffectiveLevel(), logging.INFO)
+        handler = ours[0]
+        original = handler.stream
+        stream = io.StringIO()
+        handler.setStream(stream)
+        try:
+            logging.getLogger("loglab.monitor").info("analysis_cycle duration_ms=1.00 sealed=1 rules=0 ml=0")
+        finally:
+            handler.setStream(original)
+        self.assertIn("analysis_cycle", stream.getvalue())
+
+
+class AnalysisCycleLogTests(unittest.IsolatedAsyncioTestCase):
+    """M10: log terstruktur analysis_cycle hanya ada saat siklus analisis punya pekerjaan."""
+
+    async def _run_loop(self, cycle_result):
+        import asyncio
+        with tempfile.TemporaryDirectory() as tmp:
+            settings = Settings.for_test("monitor", Path(tmp))
+            app = create_app(settings, start_analysis=True)
+            with mock.patch("loglab.monitor_app.run_cycle", return_value=cycle_result) as run, \
+                    mock.patch("loglab.monitor_app.ANALYSIS_INTERVAL_SECONDS", 0.01):
+                async with app.router.lifespan_context(app):
+                    await asyncio.sleep(0.2)
+        return run
+
+    async def test_analysis_cycle_is_logged_when_there_is_work(self):
+        with self.assertLogs("loglab.monitor", level="INFO") as cm:
+            run = await self._run_loop({"sealed": 2, "rules": 1, "ml": 1})
+        self.assertGreaterEqual(run.call_count, 1)
+        line = next(m for m in cm.output if "analysis_cycle" in m)
+        self.assertIn("duration_ms=", line)
+        self.assertIn("sealed=2 rules=1 ml=1", line)
+
+    async def test_analysis_cycle_is_silent_when_idle(self):
+        with self.assertNoLogs("loglab.monitor", level="INFO"):
+            run = await self._run_loop({"sealed": 0, "rules": 0, "ml": 0})
+        self.assertGreaterEqual(run.call_count, 1)
+
+
+    async def test_analysis_failure_is_logged_and_loop_survives(self):
+        import asyncio
+        with tempfile.TemporaryDirectory() as tmp:
+            settings = Settings.for_test("monitor", Path(tmp))
+            app = create_app(settings, start_analysis=True)
+            with mock.patch("loglab.monitor_app.run_cycle", side_effect=RuntimeError("boom")) as run, \
+                    mock.patch("loglab.monitor_app.ANALYSIS_INTERVAL_SECONDS", 0.01), \
+                    self.assertLogs("loglab.monitor", level="WARNING") as cm:
+                async with app.router.lifespan_context(app):
+                    await asyncio.sleep(0.2)
+        self.assertGreaterEqual(run.call_count, 2)
+        self.assertTrue(any("siklus analisis gagal: RuntimeError" in m for m in cm.output))
+        self.assertNotIn("boom", "".join(cm.output))
+
+
 if __name__ == "__main__":
     unittest.main()
