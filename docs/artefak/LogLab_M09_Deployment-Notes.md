@@ -89,3 +89,35 @@ Aturan firewall dibatasi ke subnet host-only `172.16.202.0/24` dan alamat host `
 **Bukti Nginx pengganti.** Nginx dari Debian (1.26.3-3+deb13u12, modul `stream`, `stream_ssl_module`, `stream_ssl_preread_module`) dipakai hanya untuk bukti `nginx -V` dan uji sintaks, lalu dihapus (`m09-arhasya-nginx-syntax.log`).
 
 **Catatan M12 (K-M8).** Forwarder host memakai L4 `netsh portproxy`. Jaminan HTTP (CSP, `Cache-Control: no-store`, `X-Content-Type-Options: nosniff`) dan batas payload tetap diberikan Uvicorn VM B (K-M7).
+
+---
+
+## Deployment VM A Source — Erna
+
+Role: Source (VM A). Cabang: `feat/m09-erna-deployment`. Commit dasar yang dideploy: `52c0a9f` (cabang `dev`, kontrak `1.1.0`).
+
+### 1. Lingkungan VM A
+
+| Item | Nilai |
+| --- | --- |
+| Hostname | `loglab-source` |
+| OS / kernel | Debian GNU/Linux 13 (trixie) |
+| RAM | 1 GiB (1 vCPU) |
+| Python | 3.13 (`.venv`) |
+| IP VM A | `172.16.202.21` (host-only), `192.168.56.102` (host-only alt), `10.0.3.15` (NAT) |
+| Target Monitor (`dev-remote`) | `https://172.16.202.1:8443` |
+| Profil / kontrak | `dev-remote` / `1.1.0` |
+| Layanan | `loglab-source.service`: `enabled` dan `active` |
+
+### 2. Langkah yang dijalankan
+
+1. Backup state kontrak lama (`1.0.0`) dari `/etc/loglab` dan `/var/lib/loglab` ke `/root/loglab-old-1.0.0/`, lalu bersihkan kedua direktori tersebut.
+2. Buat cabang `feat/m09-erna-deployment` dari `dev` terbaru (`52c0a9f`).
+3. Buat bundle kredensial di luar repo (`~/loglab-bundle-erna`) memakai `scripts/make_lab_bundle.py --profile dev-remote --source-bind 172.16.202.21 --monitor-url https://172.16.202.1:8443 --source-san IP:172.16.202.21,IP:192.168.56.102,DNS:loglab-source.internal`.
+4. Jalankan `sudo LOGLAB_BUNDLE=$HOME/loglab-bundle-erna LOGLAB_SKIP_FIREWALL=1 bash deployment/source/setup.sh`. Hasil: `PASS: source env matches contract 1.1.0 (profile=dev-remote)`, sertifikat TLS terverifikasi, 2 akun fiktif ditambahkan, unit `loglab-source.service` aktif, dan `/health` menjawab HTTPS. Firewall dilewati sementara (dikerjakan di M12).
+
+### 3. Setup idempotent dan rollback
+
+- **Setup idempotent:** `setup.sh` dijalankan ulang; berkas `ca.crt`, `source.env`, `tls.crt`, `tls.key`, dan `test-accounts.json` dilaporkan `Sudah ada, tidak ditimpa`, akun baru `0 dari 2`, validasi kontrak `1.1.0` lolos, dan `/health` tetap menjawab `ready`.
+- **Uji rollback:** `git switch --detach 52c0a9f` diikuti `sudo systemctl restart loglab-source.service` -> status `active` dan `/health` menjawab `ready`; kembali ke `feat/m09-erna-deployment` dan restart -> status `active` dan `/health` tetap `ready`.
+- **Bukti log (di luar Git):** `~/loglab-evidence/m09-erna-deploy.log` dan `~/loglab-evidence/m09-erna-verify.log`.
