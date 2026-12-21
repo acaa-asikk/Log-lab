@@ -177,6 +177,7 @@ class Sender:
                 "attempts=attempts+1, last_error=NULL WHERE event_id=? AND state='pending'",
                 (receipt_status, utc_now(), event_id),
             )
+        log.info("outbox_acked event_id=%s receipt=%s", event_id, receipt_status)
 
     def _schedule_retry(self, event_id: str, attempts: int, reason: str) -> None:
         attempts += 1
@@ -187,6 +188,7 @@ class Sender:
                 "WHERE event_id=? AND state='pending'",
                 (attempts, due, reason, event_id),
             )
+        log.warning("outbox_retry event_id=%s attempt=%d reason=%s", event_id, attempts, reason)
 
     def _hold(self, event_id: str, attempts: int, reason: str) -> None:
         with connect(self.settings.db_path) as db:
@@ -195,6 +197,7 @@ class Sender:
                 "WHERE event_id=? AND state='pending'",
                 (attempts + 1, reason, event_id),
             )
+        log.error("outbox_held event_id=%s attempt=%d reason=%s", event_id, attempts + 1, reason)
 
     # ---- status / heartbeat ----
     def build_status(self) -> dict[str, Any]:

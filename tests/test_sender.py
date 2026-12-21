@@ -383,6 +383,51 @@ class TestSenderAgainstRealMonitor(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.monitor_count("monitor_events"), 2)
         self.assertEqual((await asyncio.to_thread(self.sender.run_once))["acked"], 0)
 
+    async def test_sender_logs_are_structured_and_contain_no_secrets(self):
+        stored_hash = hash_password(PASSWORD)
+        username = "demo-user-01"
+        self.service.process_login(username, PASSWORD, stored_hash)
+
+        mode = {"status": 503}
+
+        def scripted_post(path, payload, token):
+            st = mode["status"]
+            if st == 503:
+                return 503, {"error": "unavailable"}
+            if st == 422:
+                return 422, {"error": "invalid"}
+            return self.sender._post(path, payload, token)
+
+        sender = Sender(self.source, scripted_post, clock=self.clock)
+
+        # Uji 503 -> outbox_retry
+        with self.assertLogs("loglab.sender", level="INFO") as cm_retry:
+            await asyncio.to_thread(sender.run_once)
+        retry_logs = "\n".join(cm_retry.output)
+        self.assertIn("outbox_retry", retry_logs)
+        self.assertNotIn(self.source.source_token, retry_logs)
+        self.assertNotIn(username, retry_logs)
+
+        # Uji 422 -> outbox_held
+        mode["status"] = 422
+        self.clock.advance(31)
+        with self.assertLogs("loglab.sender", level="INFO") as cm_held:
+            await asyncio.to_thread(sender.run_once)
+        held_logs = "\n".join(cm_held.output)
+        self.assertIn("outbox_held", held_logs)
+        self.assertNotIn(self.source.source_token, held_logs)
+        self.assertNotIn(username, held_logs)
+
+        # Event baru untuk uji 200 -> outbox_acked
+        self.service.process_login(username, PASSWORD, stored_hash)
+        mode["status"] = 200
+        with self.assertLogs("loglab.sender", level="INFO") as cm_ack:
+            await asyncio.to_thread(sender.run_once)
+        ack_logs = "\n".join(cm_ack.output)
+        self.assertIn("outbox_acked", ack_logs)
+        self.assertNotIn(self.source.source_token, ack_logs)
+        self.assertNotIn(username, ack_logs)
+
 
 if __name__ == "__main__":
     unittest.main()
