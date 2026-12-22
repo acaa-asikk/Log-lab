@@ -4,7 +4,7 @@ ROLE ?= source
 
 LOGLAB_BUNDLE_OUT ?= $(HOME)/loglab-bundle
 
-.PHONY: help check-contract test-contract dev-setup test first-check lab-bundle setup-source setup-monitor container-private container-build container-up container-check container-e2e container-down peer-monitor peer-source generate-dataset train-model dev-sync pipeline-monitor
+.PHONY: help check-contract test-contract dev-setup test first-check lab-bundle setup-source setup-monitor container-private container-build container-up container-check container-e2e container-down peer-monitor peer-source generate-dataset train-model dev-sync pipeline-source pipeline-monitor
 help:
 	@echo "dev-setup     : siapkan .venv Python 3.13, install lock, jalankan tes fondasi"
 	@echo "first-check ROLE=source|monitor : contoh fondasi, bukan aplikasi asli"
@@ -94,3 +94,6 @@ dev-sync:
 
 pipeline-monitor:
 	bash scripts/pipeline_monitor.sh
+
+pipeline-source:
+	bash scripts/pipeline_source.sh

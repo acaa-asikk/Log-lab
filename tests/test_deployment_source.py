@@ -1,3 +1,4 @@
+import pathlib
 """Tes statis deployment Source (kontrak). Tidak menjalankan systemd atau firewall nyata."""
 import json
 import re
@@ -131,3 +132,20 @@ class SetupScriptTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PipelineSourceScriptTests(unittest.TestCase):
+    def test_pipeline_source_script_has_strict_mode_and_valid_bash_syntax(self) -> None:
+        script = pathlib.Path("scripts/pipeline_source.sh")
+        self.assertTrue(script.is_file(), "scripts/pipeline_source.sh harus ada")
+        content = script.read_text(encoding="utf-8")
+        for token in (
+            "set -euo pipefail",
+            "check_contract.py",
+            "test_source.py",
+            "test_sender.py",
+            "check_source_health.py",
+        ):
+            self.assertIn(token, content)
+        proc = subprocess.run(["bash", "-n", str(script)], capture_output=True, text=True)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
