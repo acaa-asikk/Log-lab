@@ -202,5 +202,29 @@ class RestoreDrillTests(unittest.TestCase):
         self.assertIn("HASIL: GAGAL", "\n".join(lines))
 
 
+class PipelineMonitorScriptTests(unittest.TestCase):
+    def test_pipeline_monitor_script_checks_model_sha256_and_uses_strict_mode(self):
+        script = ROOT / "scripts" / "pipeline_monitor.sh"
+        self.assertTrue(script.exists())
+        self.assertTrue(script.stat().st_mode & 0o111, "skrip harus executable")
+        text = script.read_text(encoding="utf-8")
+        lines = text.splitlines()
+        self.assertEqual(lines[0], "#!/usr/bin/env bash")
+        self.assertEqual(lines[1], "set -euo pipefail")
+        for needle in ("scripts/check_contract.py", "sha256sum -c model.json.sha256",
+                       "test_monitor*.py", "test_ml_pipeline.py", "test_health_monitor.py",
+                       "check_monitor_health.py"):
+            self.assertIn(needle, text)
+        deploy_at = text.index("rsync")
+        self.assertLess(text.index("sha256sum -c model.json.sha256"), deploy_at)
+        self.assertLess(text.index("test_health_monitor.py"), deploy_at)
+        subprocess.run(["bash", "-n", str(script)], check=True)
+
+    def test_pipeline_monitor_target_is_registered_in_makefile(self):
+        makefile = (ROOT / "Makefile").read_text(encoding="utf-8")
+        self.assertRegex(makefile, r"(?m)^\.PHONY:.*\bpipeline-monitor\b")
+        self.assertRegex(makefile, r"(?m)^pipeline-monitor:\n\tbash scripts/pipeline_monitor\.sh$")
+
+
 if __name__ == "__main__":
     unittest.main()
