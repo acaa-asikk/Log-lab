@@ -1,0 +1,14 @@
+[Unit]
+Description=Backup harian database LogLab Source (OP-03)
+
+[Service]
+Type=oneshot
+User=loglab-svc
+Group=loglab-svc
+WorkingDirectory=/home/loglab/LogLab
+ExecStart=/home/loglab/LogLab/.venv/bin/python -m loglab.backup --source /var/lib/loglab/source.sqlite3 --destination /var/backups/loglab/source-daily.sqlite3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/var/backups/loglab

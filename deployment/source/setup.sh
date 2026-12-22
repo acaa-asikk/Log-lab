@@ -16,6 +16,7 @@ SOURCE_IP="172.16.202.21"
 SOURCE_PORT="8443"
 CONF_DIR="/etc/loglab"
 DATA_DIR="/var/lib/loglab"
+BACKUP_DIR="/var/backups/loglab"
 ENV_FILE="${CONF_DIR}/source.env"
 ACCOUNTS_FILE="${CONF_DIR}/test-accounts.json"
 DB_FILE="${DATA_DIR}/source.sqlite3"
@@ -95,6 +96,7 @@ ensure_service_user_and_dirs() {
     fi
     install -d -o root -g "$SERVICE_USER" -m 0750 "$CONF_DIR"
     install -d -o "$SERVICE_USER" -g "$SERVICE_USER" -m 0700 "$DATA_DIR"
+  install -d -o "$SERVICE_USER" -g "$SERVICE_USER" -m 0700 "$BACKUP_DIR"
 }
 
 install_bundle() {
@@ -200,6 +202,8 @@ seed_accounts() {
 install_units() {
     say "Memasang service systemd"
     install -m 0644 -o root -g root "${HERE}/loglab-source.service" "${UNIT_DIR}/loglab-source.service"
+  install -m 0644 -o root -g root "${HERE}/loglab-source-backup.service" "${UNIT_DIR}/loglab-source-backup.service"
+  install -m 0644 -o root -g root "${HERE}/loglab-source-backup.timer" "${UNIT_DIR}/loglab-source-backup.timer"
     systemctl daemon-reload
 }
 
@@ -270,6 +274,7 @@ has_source_ip() {
 
 start_service() {
     systemctl enable loglab-source.service >/dev/null
+  systemctl enable --now loglab-source-backup.timer >/dev/null
     if ! has_source_ip; then
         printf 'BELUM SIAP: IP %s belum terpasang di VM ini. Atur adapter host-only (IP statis), lalu jalankan setup lagi.\n' "$(runtime_bind_host)" >&2
         exit 3

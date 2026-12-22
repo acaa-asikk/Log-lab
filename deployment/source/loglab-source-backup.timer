@@ -1,0 +1,9 @@
+[Unit]
+Description=Jadwal backup harian database LogLab Source (OP-03)
+
+[Timer]
+OnCalendar=daily
+Persistent=true
+
+[Install]
+WantedBy=timers.target

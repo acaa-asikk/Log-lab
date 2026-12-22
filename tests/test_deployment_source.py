@@ -167,3 +167,58 @@ class AuditSourceSecurityScriptTests(unittest.TestCase):
         self.assertNotIn("cat /etc/loglab/", content)
         proc = subprocess.run(["bash", "-n", str(script)], capture_output=True, text=True)
         self.assertEqual(proc.returncode, 0, proc.stderr)
+
+
+class BackupUnitTests(unittest.TestCase):
+    def test_backup_service_and_timer_follow_contract(self) -> None:
+        svc = pathlib.Path("deployment/source/loglab-source-backup.service").read_text(encoding="utf-8")
+        tmr = pathlib.Path("deployment/source/loglab-source-backup.timer").read_text(encoding="utf-8")
+        self.assertIn("--source /var/lib/loglab/source.sqlite3", svc)
+        self.assertIn("--destination /var/backups/loglab/source-daily.sqlite3", svc)
+        self.assertIn("User=loglab-svc", svc)
+        self.assertIn("Persistent=true", tmr)
+
+
+class SourceRestoreDrillTests(unittest.TestCase):
+    def _load_drill(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            "source_restore_drill",
+            pathlib.Path("deployment/source/restore_drill.py"),
+        )
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    def test_drill_valid_backup_passes_without_mutating_file(self) -> None:
+        import hashlib, sqlite3, tempfile
+        mod = self._load_drill()
+        with tempfile.TemporaryDirectory() as tmp:
+            bpath = pathlib.Path(tmp) / "backup.sqlite3"
+            conn = sqlite3.connect(bpath)
+            conn.execute("CREATE TABLE auth_accounts (id INTEGER PRIMARY KEY)")
+            conn.execute("CREATE TABLE outbox (id INTEGER PRIMARY KEY, state TEXT)")
+            conn.execute("CREATE TABLE counters (key TEXT PRIMARY KEY, value INTEGER)")
+            conn.execute("CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT)")
+            conn.execute("INSERT INTO counters (key, value) VALUES ('accepted_local', 5)")
+            conn.commit()
+            conn.close()
+
+            sha_before = hashlib.sha256(bpath.read_bytes()).hexdigest()
+            ok, lines = mod.drill(bpath, bpath)
+            sha_after = hashlib.sha256(bpath.read_bytes()).hexdigest()
+            self.assertTrue(ok, "\n".join(lines))
+            self.assertEqual(sha_before, sha_after)
+
+    def test_drill_corrupt_or_missing_backup_fails(self) -> None:
+        import tempfile
+        mod = self._load_drill()
+        with tempfile.TemporaryDirectory() as tmp:
+            missing = pathlib.Path(tmp) / "tidak-ada.sqlite3"
+            ok_missing, _ = mod.drill(missing, None)
+            self.assertFalse(ok_missing)
+
+            corrupt = pathlib.Path(tmp) / "corrupt.sqlite3"
+            corrupt.write_bytes(b"bukan file sqlite valid")
+            ok_corrupt, _ = mod.drill(corrupt, None)
+            self.assertFalse(ok_corrupt)
