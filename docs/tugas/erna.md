@@ -277,7 +277,7 @@ Bagian ini belum berisi hasil run. Setelah mengerjakan task, isi tabel dengan ha
 
 | Langkah atau case | Commit yang diuji | Perintah atau tindakan | Hasil yang diharapkan | Hasil nyata dan bukti aman | Status |
 | --- | --- | --- | --- | --- | --- |
-| Belum diisi | Belum | Belum | Ikuti case pada langkah terkait | Belum ada hasil | Belum diuji |
+| M09 — System Deployment (`systemd` + `dev-remote`) | `52c0a9f` | `sudo LOGLAB_BUNDLE=$HOME/loglab-bundle-erna LOGLAB_SKIP_FIREWALL=1 bash deployment/source/setup.sh`, uji idempotent, uji rollback, `make check-contract`, `make test` | Service `loglab-source.service` aktif/enabled, kontrak `1.1.0` (`profile=dev-remote`) valid, `/health` HTTPS `ready`, idempotent & rollback sukses, `0` error test | `PASS: source env matches contract 1.1.0`, `systemctl is-active` -> `active`, `/health` -> `ready`, idempotent (`0 dari 2` akun ditimpa), rollback `52c0a9f` -> `ready`, `Ran 227 tests ... OK (skipped=1)`. Log privat: `~/loglab-evidence/m09-erna-deploy.log`, `m09-erna-verify.log` | Lulus |
 
 Sebelum meminta review akhir, pastikan file pada target repo tersedia, pemeriksaan peran lulus atau keterbatasannya tertulis, dan perubahan bersama telah direview. Daftar PR menunjukkan bagian yang ditulis sendiri dan bagian yang menggunakan ulang sumber lama.
 
