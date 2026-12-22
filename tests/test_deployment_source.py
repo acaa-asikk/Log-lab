@@ -149,3 +149,21 @@ class PipelineSourceScriptTests(unittest.TestCase):
             self.assertIn(token, content)
         proc = subprocess.run(["bash", "-n", str(script)], capture_output=True, text=True)
         self.assertEqual(proc.returncode, 0, proc.stderr)
+
+
+class AuditSourceSecurityScriptTests(unittest.TestCase):
+    def test_audit_source_security_script_valid_bash_and_checks_all_controls(self) -> None:
+        script = pathlib.Path("scripts/audit_source_security.sh")
+        self.assertTrue(script.is_file(), "scripts/audit_source_security.sh harus ada")
+        content = script.read_text(encoding="utf-8")
+        for token in (
+            "set -uo pipefail",
+            "/etc/loglab/source.env",
+            "/etc/loglab/tls.key",
+            "ca.key",
+            "policy drop",
+        ):
+            self.assertIn(token, content)
+        self.assertNotIn("cat /etc/loglab/", content)
+        proc = subprocess.run(["bash", "-n", str(script)], capture_output=True, text=True)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
